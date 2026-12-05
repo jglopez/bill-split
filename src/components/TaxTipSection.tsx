@@ -11,7 +11,7 @@ import {
 import { formatAmount } from '../utils/format'
 import { NAME_MAX_LENGTH } from '../constants'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { BILL_COLUMN, billTableMinWidth } from './billColumns'
+import { billColumnWidth } from './billColumns'
 import ChevronIcon from './icons/chevron.svg?react'
 
 interface Props {
@@ -31,8 +31,6 @@ interface Props {
   // What a percentage tax is sized against; used to show a dollar tax's rate.
   taxAmountBase: number
   totalTax: number
-  // Sizes the wide table like the items table, so their columns line up.
-  participantCount: number
   onSetTax: (v: string) => void
   onSetTip: (v: string) => void
   onSetTipBase: (b: FeesBase) => void
@@ -76,7 +74,6 @@ export function TaxTipSection({
   tipAmountBase,
   taxAmountBase,
   totalTax,
-  participantCount,
   onSetTax,
   onSetTip,
   onSetTipBase,
@@ -155,7 +152,6 @@ export function TaxTipSection({
         additionalFees={additionalFees}
         taxAmountBase={taxAmountBase}
         tipAmountBase={tipAmountBase}
-        participantCount={participantCount}
         feeBase={feeBase}
         showTipDiscount={hasPreTaxDiscount}
         showTipFee={hasPreTaxSurcharge}
@@ -610,8 +606,8 @@ function nextAmount(raw: string, current: { sign: string; isPercent: boolean; si
  * "− Coupon 10%") with its options as plain checkboxes after the amount, so
  * the values stand out and only the chosen state is spelled out.
  *
- * The columns follow the items table's grid (see billColumns.ts), so names
- * and amounts line up with the items' descriptions and prices.
+ * The columns follow the items table's (see billColumns.ts), so names and
+ * amounts line up with the items' descriptions and prices.
  */
 function WideTable({
   tax,
@@ -622,7 +618,6 @@ function WideTable({
   additionalFees,
   taxAmountBase,
   tipAmountBase,
-  participantCount,
   feeBase,
   showTipDiscount,
   showTipFee,
@@ -644,7 +639,6 @@ function WideTable({
   additionalFees: AdditionalFee[]
   taxAmountBase: number
   tipAmountBase: number
-  participantCount: number
   feeBase: (fee: AdditionalFee) => number
   showTipDiscount: boolean
   showTipFee: boolean
@@ -665,16 +659,17 @@ function WideTable({
     <div className="mb-4 overflow-x-auto overscroll-x-none -mx-4 px-4">
       <table
         aria-label="Tax, tip, and fees"
-        className="w-full table-fixed text-sm border-collapse"
-        style={{ minWidth: billTableMinWidth(participantCount) }}
+        className="table-fixed text-sm border-collapse"
+        style={{ width: billColumnWidth('table', '100%') }}
       >
-        {/* The items table's column grid; options take the people's columns. */}
+        {/* The items table's column widths (see billColumns.ts); options take
+            the space of its taxable, people, and "all" columns. */}
         <colgroup>
-          <col className={BILL_COLUMN.handle} />
-          <col className={BILL_COLUMN.name} />
-          <col className={BILL_COLUMN.price} />
+          <col style={{ width: billColumnWidth('handle', '1.5rem') }} />
+          <col style={{ width: billColumnWidth('name', '35%') }} />
+          <col style={{ width: billColumnWidth('price', '5rem') }} />
           <col />
-          <col className={BILL_COLUMN.remove} />
+          <col style={{ width: billColumnWidth('remove', '2rem') }} />
         </colgroup>
         <tbody>
           <WideRow sign="+" name={<span className="text-ink-mid">Tax</span>}>
