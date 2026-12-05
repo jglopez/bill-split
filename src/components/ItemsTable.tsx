@@ -528,8 +528,9 @@ function SortableItemCard({
 /**
  * Who shares an item, for the narrow layout. Closed, it is one tappable line
  * summarizing the split. Open, it lists one participant per line (checkbox,
- * name, share), then "Everyone" and the taxable switch. Only one card is open
- * at a time, so a long bill stays short.
+ * name, share), then "Everyone" with the taxable switch beside it, behind a
+ * divider so it doesn't read as part of who shares the item. Only one card is
+ * open at a time, so a long bill stays short.
  */
 function ItemAssignment({
   item,
@@ -594,13 +595,15 @@ function ItemAssignment({
               ariaLabel={`Assign "${item.name || 'item'}" to ${p.name}`}
             />
           ))}
-          <div className="flex items-center justify-between border-t border-gray-100">
+          <div className="flex items-center border-t border-gray-100">
             <AssignRow
               label="Everyone"
               checked={isAssignedToAll}
               onChange={onToggleAll}
               ariaLabel={`Assign "${item.name || 'item'}" to all participants`}
             />
+            {/* Sets the switch apart, so it doesn't read as part of "Everyone". */}
+            <span aria-hidden="true" className="h-6 flex-shrink-0 border-l border-gray-200 ml-1" />
             <TaxableSwitch item={item} onUpdateItem={onUpdateItem} showLabel />
           </div>
         </div>
@@ -764,9 +767,10 @@ function ItemPriceInput({
 }
 
 /**
- * Taxable on/off switch. In the table the column header names it; the card
- * layout has no header, so it shows a short visible label and a full-size
- * touch target instead.
+ * Taxable on/off switch. In the table the column header names it. The card
+ * layout has no header, so it passes `showLabel` for a short visible label
+ * and a full-size touch target. The label stays the same whichever way the
+ * switch is set, so it never reads as a double negative.
  */
 function TaxableSwitch({
   item,
@@ -784,11 +788,11 @@ function TaxableSwitch({
       aria-checked={taxable}
       aria-label={`Taxable: "${item.name || 'item'}"`}
       onClick={() => onUpdateItem({ ...item, taxable: taxable ? false : undefined })}
-      className={`group inline-flex items-center gap-1 align-middle rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
-        showLabel ? 'min-h-11 px-1' : ''
+      className={`group inline-flex flex-shrink-0 items-center gap-1.5 align-middle rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
+        showLabel ? 'min-h-11 pl-2' : ''
       }`}
     >
-      {showLabel && <span className="text-xs text-gray-400">tax</span>}
+      {showLabel && <span className="text-xs text-gray-400">Taxable</span>}
       <span
         aria-hidden="true"
         className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
