@@ -563,7 +563,7 @@ function AddButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="mt-1 text-sm text-accent-ink hover:text-accent-ink-strong focus:outline-none focus-visible:underline underline-offset-2 min-h-11 px-1"
     >
-      + Add fee or discount
+      + Add fee / discount
     </button>
   )
 }
