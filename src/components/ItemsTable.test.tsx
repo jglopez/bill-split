@@ -334,7 +334,7 @@ describe('ItemsTable (cards layout only)', () => {
     openFirstCard()
     const card = screen.getAllByRole('listitem')[0]
     const toggle = within(card).getByRole('switch', { name: 'Taxable: "Dinner"' })
-    expect(toggle).toHaveTextContent('TaxedOff for items with no sales tax')
+    expect(toggle).toHaveTextContent('Charge tax on this item')
     const everyone = within(card).getByLabelText('Assign "Dinner" to all participants').closest('label')!
     expect(everyone).not.toContainElement(toggle)
     expect(everyone.parentElement).not.toContainElement(toggle)

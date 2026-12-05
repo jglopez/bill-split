@@ -769,9 +769,9 @@ function ItemPriceInput({
 /**
  * Taxable on/off switch. In the table the column header names it. The card
  * layout has no header, so it passes `row` to get a full-width line of its
- * own with a label and a hint, the whole line being the touch target. The line
- * is set in muted, smaller text so it stays secondary to choosing who shares
- * the item, and its text lines up with the participant names above it.
+ * own, the whole line being the touch target. Its label is a fixed sentence
+ * the switch answers, in small muted text set against the switch, so it reads
+ * as the switch's label and stays secondary to choosing who shares the item.
  */
 function TaxableSwitch({
   item,
@@ -805,15 +805,12 @@ function TaxableSwitch({
       onClick={() => onUpdateItem({ ...item, taxable: taxable ? false : undefined })}
       className={`group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
         row
-          ? 'flex w-full min-h-11 items-center gap-3 py-1.5 pl-8 text-left'
+          ? 'flex w-full min-h-11 items-center gap-3 py-1.5 pl-8'
           : 'inline-flex items-center align-middle'
       }`}
     >
       {row && (
-        <span className="flex-1 min-w-0">
-          <span className="block text-sm text-gray-400">Taxed</span>
-          <span className="block text-xs text-gray-300">Off for items with no sales tax</span>
-        </span>
+        <span className="flex-1 min-w-0 text-right text-xs text-gray-400">Charge tax on this item</span>
       )}
       {track}
     </button>
