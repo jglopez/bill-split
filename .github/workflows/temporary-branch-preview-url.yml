@@ -28,10 +28,6 @@ on:
 permissions:
   pull-requests: write
 
-concurrency:
-  group: preview-url-${{ github.event.issue.number || inputs.pr }}
-  cancel-in-progress: false
-
 jobs:
   comment:
     runs-on: ubuntu-latest
@@ -39,6 +35,11 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.pull_request &&
        github.event.comment.user.login == 'cloudflare-workers-and-pages[bot]')
+    # On the job, not the workflow, so that runs for other people's comments,
+    # which skip the job, can't replace a pending run for Cloudflare's.
+    concurrency:
+      group: preview-url-${{ github.event.issue.number || inputs.pr }}
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
