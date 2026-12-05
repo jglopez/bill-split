@@ -95,12 +95,17 @@ export function withoutEmptyRows(state: BillState): BillState {
   }
 }
 
+/** The bill as a link carries it, before compression: no ids, no empty rows. */
+function packedJson(state: BillState): string {
+  return JSON.stringify(latest.pack(withoutEmptyRows(state)))
+}
+
 /**
  * The URL fragment, including its `#`, that opens this bill. Synchronous so
  * share buttons can build it during the tap itself.
  */
 export function encodeBillHash(state: BillState): string {
-  const json = JSON.stringify(latest.pack(withoutEmptyRows(state)))
+  const json = packedJson(state)
   return `${BILL_HASH_PREFIX}${LATEST_LINK_FORMAT}.${toBase64Url(deflateSync(strToU8(json), { level: 9 }))}`
 }
 
@@ -110,7 +115,7 @@ export function encodeBillHash(state: BillState): string {
  * ids, so this is how to tell that a link holds the bill already open.
  */
 export function isSameBill(a: BillState, b: BillState): boolean {
-  return JSON.stringify(latest.pack(withoutEmptyRows(a))) === JSON.stringify(latest.pack(withoutEmptyRows(b)))
+  return packedJson(a) === packedJson(b)
 }
 
 /** The app's own address, without any fragment. */
