@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { deflateSync, strToU8 } from 'fflate'
 import type { BillState } from '../../types'
 import { CURRENT_BILL_VERSION } from '../../lib/migrations'
 import {
@@ -11,7 +12,9 @@ import {
   personLinkUrl,
   encodeBillHash,
   formats,
+  withoutEmptyRows,
 } from './billLink'
+import * as v1 from './formats/v1'
 import { BILL_HASH_PREFIX, PERSON_PARAM, withPerson } from './hash'
 import { readIncomingLink } from './incoming'
 
@@ -121,6 +124,56 @@ describe('bill links', () => {
     expect(opened.items[0].assignedTo).toEqual(['Alice'])
     expect(opened.singlePayer).toBe('')
     expect(opened.amountPaid).toEqual({})
+  })
+
+  it('leaves empty fee and item rows out of the link', async () => {
+    const bill: BillState = {
+      ...dinner,
+      items: [
+        { id: 'a', name: 'Soup', price: '6', assignedTo: null },
+        { id: 'b', name: '  ', price: ' ', assignedTo: null },
+        { id: 'c', name: '', price: '', assignedTo: null },
+      ],
+      additionalFees: [
+        { id: 'f1', name: '', amount: '', base: 'pre-tax' },
+        { id: 'f2', name: 'Coupon', amount: '-10%', base: 'pre-tax' },
+        { id: 'f3', name: ' ', amount: '  ', base: 'post-tax' },
+        { id: 'f4', name: 'Service', amount: '', base: 'post-tax' },
+        { id: 'f5', name: '', amount: '2', base: 'post-tax' },
+      ],
+    }
+    const opened = byName(await decodeBillHash(encodeBillHash(bill)))
+    expect(opened.items.map(i => i.name)).toEqual(['Soup'])
+    expect(opened.additionalFees.map(f => [f.name, f.amount])).toEqual([
+      ['Coupon', '-10%'],
+      ['Service', ''],
+      ['', '2'],
+    ])
+    expect(encodeBillHash(bill)).toBe(encodeBillHash(withoutEmptyRows(bill)))
+  })
+
+  it('skips empty fee rows that an older link still carries', async () => {
+    const bill: BillState = {
+      ...dinner,
+      additionalFees: [
+        { id: 'f1', name: 'Coupon', amount: '-10%', base: 'pre-tax' },
+        { id: 'f2', name: '', amount: '', base: 'pre-tax' },
+      ],
+    }
+    // Packed the way links were written before empty rows were left out.
+    const data = deflateSync(strToU8(JSON.stringify(v1.pack(bill))), { level: 9 })
+    const base64 = btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    const opened = await decodeBillHash(`${BILL_HASH_PREFIX}1.${base64}`)
+    expect(opened.additionalFees.map(f => f.name)).toEqual(['Coupon'])
+  })
+
+  it('treats bills that differ only by empty rows as the same bill', () => {
+    const withEmptyFee: BillState = {
+      ...dinner,
+      additionalFees: [...dinner.additionalFees, { id: 'f9', name: '', amount: '', base: 'pre-tax' }],
+    }
+    expect(isSameBill(withEmptyFee, dinner)).toBe(true)
+    expect(isSameBill(dinner, withEmptyFee)).toBe(true)
   })
 
   it('keeps a typical bill short enough for a text message', () => {

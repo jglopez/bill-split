@@ -78,22 +78,38 @@ function fromBase64Url(text: string): Uint8Array {
   return Uint8Array.from(binary, ch => ch.charCodeAt(0))
 }
 
+const isBlank = (text: string) => text.trim() === ''
+
+/**
+ * The bill without rows that hold nothing: items and fees or discounts whose
+ * text fields are all blank. The app keeps a blank item row at the end, and
+ * an unfinished fee row can linger too; neither means anything to someone
+ * opening the bill. Links leave them out, opened links skip any that older
+ * links still carry, and bills compare without them.
+ */
+export function withoutEmptyRows(state: BillState): BillState {
+  const items = state.items.filter(item => !isBlank(item.name) || !isBlank(item.price))
+  const additionalFees = state.additionalFees.filter(fee => !isBlank(fee.name) || !isBlank(fee.amount))
+  if (items.length === state.items.length && additionalFees.length === state.additionalFees.length) return state
+  return { ...state, items, additionalFees }
+}
+
 /**
  * The URL fragment, including its `#`, that opens this bill. Synchronous so
  * share buttons can build it during the tap itself.
  */
 export function encodeBillHash(state: BillState): string {
-  const json = JSON.stringify(latest.pack(state))
+  const json = JSON.stringify(latest.pack(withoutEmptyRows(state)))
   return `${BILL_HASH_PREFIX}${LATEST_LINK_FORMAT}.${toBase64Url(deflateSync(strToU8(json), { level: 9 }))}`
 }
 
 /**
  * Whether two bills hold the same content: everything a link carries, so
- * ids and blank item rows don't count. A bill opened from a link gets fresh
+ * ids and empty rows don't count. A bill opened from a link gets fresh
  * ids, so this is how to tell that a link holds the bill already open.
  */
 export function isSameBill(a: BillState, b: BillState): boolean {
-  return JSON.stringify(latest.pack(a)) === JSON.stringify(latest.pack(b))
+  return JSON.stringify(latest.pack(withoutEmptyRows(a))) === JSON.stringify(latest.pack(withoutEmptyRows(b)))
 }
 
 /** The app's own address, without any fragment. */
@@ -118,7 +134,7 @@ export function personLinkUrl(state: BillState, participantId: string, base: str
 
 /**
  * Read a bill from a URL fragment (including its `#`). The result is a
- * current-version bill with fresh ids. A person marker is ignored here; see
+ * current-version bill with fresh ids and no empty rows. A person marker is ignored here; see
  * splitBillHash.
  *
  * Rejects with NewerLinkError for links from a newer app, MalformedLinkError
@@ -161,5 +177,6 @@ export async function decodeBillHash(hash: string): Promise<BillState> {
     }
   }
   if (!isBillState(bill)) throw new MalformedLinkError('Bill link did not produce a valid bill')
-  return bill
+  // Links made before empty rows were left out may still carry some.
+  return withoutEmptyRows(bill)
 }
