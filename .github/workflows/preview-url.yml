@@ -1,0 +1,115 @@
+name: Branch preview URL
+
+# Cloudflare's pull request comment links each preview deployment, but its
+# current layout leaves out the branch's Preview URL: the stable link that
+# always serves the branch's latest deploy. This workflow reads the data
+# Cloudflare embeds in its comment and posts that link in a comment of its
+# own, and stays quiet once Cloudflare's comment carries it again.
+#
+# The link is built from the Cloudflare comment itself, so no Cloudflare
+# credentials or hostnames live in this repository.
+
+on:
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number to post the branch preview URL on"
+        required: true
+        type: number
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: preview-url-${{ github.event.issue.number || inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request &&
+       github.event.comment.user.login == 'cloudflare-workers-and-pages[bot]')
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.issue.number || inputs.pr }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+    steps:
+      - name: Post the branch preview URL
+        run: |
+          set -euo pipefail
+          BOT='cloudflare-workers-and-pages[bot]'
+
+          # A manual run reads Cloudflare's comments on the PR instead of
+          # the one that triggered the run.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            bodies=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+              --jq "[.[] | select(.user.login == \"$BOT\") | .body]")
+          else
+            bodies=$(jq -n --arg b "$COMMENT_BODY" '[$b]')
+          fi
+
+          count=$(jq length <<<"$bodies")
+          for i in $(seq 0 $((count - 1))); do
+            body=$(jq -r ".[$i]" <<<"$bodies")
+
+            # Cloudflare embeds its comment's data as base64 JSON on the
+            # first line. Older layouts lack it and already show the URL.
+            encoded=$(sed -n 's/^\[cloudflare-bot-data\]: #//p' <<<"$body" | head -n 1)
+            if [ -z "$encoded" ]; then
+              echo "Comment $i has no embedded data; skipping."
+              continue
+            fi
+            data=$(base64 -d <<<"$encoded" 2>/dev/null) || {
+              echo "Comment $i has unreadable data; skipping."
+              continue
+            }
+
+            # The newest row is the latest deploy. A Preview URL in it means
+            # Cloudflare shows the link itself, so there is nothing to add.
+            # Otherwise derive the link from the deployment URL: on
+            # workers.dev, both are "<label>-<worker>.<subdomain>.workers.dev",
+            # where the label is the deployment id or the preview's slug.
+            url=$(jq -r '
+              .worker_name as $worker
+              | (.rows | max_by(.modified_at)) as $row
+              | if (($row.preview_urls // []) | length) > 0 then empty
+                else
+                  ($row.preview_link // "" | capture("/previews/(?<slug>[a-z0-9-]+)$").slug) as $slug
+                  | ($row.deployment_urls // [])
+                  | map(capture("^https://[a-z0-9]+-(?<rest>[^/]+\\.workers\\.dev)/?$").rest)
+                  | first // empty
+                  | "https://\($slug)-\(.)"
+                  | select(startswith("https://\($slug)-\($worker)."))
+                  # A DNS label holds at most 63 characters, and Cloudflare
+                  # shortens longer slugs in ways this cannot predict.
+                  | select(ltrimstr("https://") | split(".")[0] | length <= 63)
+                end' <<<"$data" 2>/dev/null || true)
+            worker=$(jq -r '.worker_name // empty' <<<"$data")
+
+            if [ -z "$url" ] || [ -z "$worker" ]; then
+              echo "No branch preview URL to add for comment $i."
+              continue
+            fi
+
+            marker="<!-- branch-preview-url:$worker -->"
+            new_body=$(printf '%s\n**Branch preview for `%s`:** %s\n\nThis link stays the same and always serves the latest deploy of this branch.\n' \
+              "$marker" "$worker" "$url")
+
+            existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+              --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))] | first // empty")
+            if [ -z "$existing" ]; then
+              gh api "repos/$REPO/issues/$PR/comments" -f body="$new_body" >/dev/null
+              echo "Posted $url"
+            elif [ "$(jq -r .body <<<"$existing")" != "$new_body" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$(jq -r .id <<<"$existing")" \
+                -f body="$new_body" >/dev/null
+              echo "Updated $url"
+            else
+              echo "Already posted $url"
+            fi
+          done
