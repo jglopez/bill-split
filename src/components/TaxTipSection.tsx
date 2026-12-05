@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { AdditionalFee, FeesBase, TipDiscountBase, TipFeeBase } from '../types'
 import {
+  getAmountEquivalent,
   getTotalFeeBase,
   isDiscountAmount,
   isValidAmount,
@@ -25,6 +26,8 @@ interface Props {
   // The resolved base tip's own amount is sized against (post tipBase/
   // tipDiscountBase/tipFeeBase); used for the tip's dollar amount.
   tipAmountBase: number
+  // What a percentage tax is sized against; used to show a dollar tax's rate.
+  taxAmountBase: number
   totalTax: number
   onSetTax: (v: string) => void
   onSetTip: (v: string) => void
@@ -64,6 +67,7 @@ export function TaxTipSection({
   totalSubtotal,
   adjustedTotalSubtotal,
   tipAmountBase,
+  taxAmountBase,
   totalTax,
   onSetTax,
   onSetTip,
@@ -121,28 +125,28 @@ export function TaxTipSection({
         <Line
           id="tax"
           title="Tax"
-          detail={describeRate(tax)}
+          detail={describeRate(tax, taxAmountBase)}
           amount={tax.trim() ? totalTax : null}
           invalid={!isValidAmount(tax)}
           open={openId === 'tax'}
           onToggle={() => toggle('tax')}
         >
           <OptionRow label="Amount">
-            <AmountInput value={tax} onChange={onSetTax} label="Tax amount" />
+            <AmountInput value={tax} onChange={onSetTax} label="Tax amount" base={taxAmountBase} />
           </OptionRow>
         </Line>
 
         <Line
           id="tip"
           title="Tip"
-          detail={[describeRate(tip), tipRules].filter(Boolean).join(' · ')}
+          detail={[describeRate(tip, tipAmountBase), tipRules].filter(Boolean).join(' · ')}
           amount={tip.trim() ? parseAmount(tip, tipAmountBase) : null}
           invalid={!isValidAmount(tip)}
           open={openId === 'tip'}
           onToggle={() => toggle('tip')}
         >
           <OptionRow label="Amount">
-            <AmountInput value={tip} onChange={onSetTip} label="Tip amount" />
+            <AmountInput value={tip} onChange={onSetTip} label="Tip amount" base={tipAmountBase} />
           </OptionRow>
           <p className="text-xs text-ink-muted pt-1">Figure the tip on the bill…</p>
           <OptionRow label="Tax" hint={tipIsPercent ? undefined : 'Only for a % tip.'}>
@@ -194,7 +198,7 @@ export function TaxTipSection({
               title={fee.name || <span className="text-ink-muted">{isDiscount ? 'Discount' : 'Fee'}</span>}
               titleText={fee.name || (isDiscount ? 'Discount' : 'Fee')}
               discount={isDiscount}
-              detail={[describeRate(unsigned), fee.base === 'pre-tax' ? 'before tax' : 'after tax'].filter(Boolean).join(' · ')}
+              detail={[describeRate(unsigned, base), fee.base === 'pre-tax' ? 'before tax' : 'after tax'].filter(Boolean).join(' · ')}
               amount={unsigned ? parseAmount(fee.amount, base) : null}
               invalid={!isValidAmount(unsigned)}
               open={openId === fee.id}
@@ -202,6 +206,7 @@ export function TaxTipSection({
             >
               <FeeEditor
                 fee={fee}
+                base={base}
                 autoFocus={focusId === fee.id}
                 onChange={onUpdateFee}
                 onRemove={() => {
@@ -246,13 +251,19 @@ function stripSign(amount: string): string {
   return amount.trim().replace(/^-\s*/, '')
 }
 
-/** How an amount was entered, for a line's detail: "8.875%" or "$5.00". */
-function describeRate(value: string): string {
+/**
+ * How an amount was entered, for a line's detail: "8.875%", or a dollar
+ * amount with the rate it works out to against `base`, such as
+ * "$10.00 (~18.7%)". The line already shows a percentage's dollar amount.
+ */
+function describeRate(value: string, base: number): string {
   const trimmed = value.trim()
   if (!trimmed || !isValidAmount(trimmed)) return ''
   const { isPercent, numeric } = splitAmountInput(trimmed)
   if (!numeric) return ''
-  return isPercent ? `${numeric}%` : `$${formatAmount(Number(numeric))}`
+  if (isPercent) return `${numeric}%`
+  const rate = getAmountEquivalent(trimmed, base)
+  return `$${formatAmount(Number(numeric))}${rate ? ` (${rate})` : ''}`
 }
 
 function formatSigned(n: number): string {
@@ -334,11 +345,14 @@ function Line({
 
 function FeeEditor({
   fee,
+  base,
   autoFocus,
   onChange,
   onRemove,
 }: {
   fee: AdditionalFee
+  // What a percentage amount is sized against.
+  base: number
   autoFocus: boolean
   onChange: (fee: AdditionalFee) => void
   onRemove: () => void
@@ -373,6 +387,7 @@ function FeeEditor({
           value={fee.amount}
           onChange={amount => onChange({ ...fee, amount })}
           label={`${fee.name || kind} amount`}
+          base={base}
           signed
         />
       </div>
@@ -474,17 +489,22 @@ function AmountInput({
   value,
   onChange,
   label,
+  base,
   signed = false,
 }: {
   value: string
   onChange: (v: string) => void
   label: string
+  // What a percentage is sized against. Shows the live equivalent in the
+  // other unit ($ for a %, % for a $) beside the input.
+  base: number
   signed?: boolean
 }) {
   const { isPercent, numeric } = splitAmountInput(value)
   const sign = signed && numeric.trim().startsWith('-') ? '-' : ''
   const shown = signed ? stripSign(numeric) : numeric
   const invalid = shown !== '' && !isValidAmount(shown)
+  const equivalent = invalid ? null : getAmountEquivalent(shown + (isPercent ? '%' : ''), base)
 
   function handleInputChange(raw: string) {
     // "%" typed directly flips percent mode, like the switch.
@@ -502,6 +522,9 @@ function AmountInput({
 
   return (
     <span className="inline-flex items-center gap-1 flex-shrink-0">
+      {equivalent && (
+        <span className="text-xs text-ink-muted tabular-nums">{equivalent}</span>
+      )}
       <input
         type="text"
         inputMode="decimal"

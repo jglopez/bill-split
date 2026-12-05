@@ -15,6 +15,7 @@ function baseProps() {
     totalSubtotal: 100,
     adjustedTotalSubtotal: 100,
     tipAmountBase: 100,
+    taxAmountBase: 100,
     totalTax: 0,
     onSetTax: vi.fn(),
     onSetTip: vi.fn(),
@@ -152,6 +153,41 @@ describe('TaxTipSection', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Tip before or after fees' })).not.toBeInTheDocument()
   })
 
+  it('shows the rate a dollar amount works out to on each line', () => {
+    render(
+      <TaxTipSection
+        {...baseProps()}
+        tax="8"
+        totalTax={8}
+        taxAmountBase={80}
+        tip="15"
+        tipAmountBase={75}
+        additionalFees={[coupon]}
+        adjustedTotalSubtotal={100}
+      />,
+    )
+    expect(line('Tax')).toHaveTextContent('$8.00 (10%)')
+    expect(line('Tip')).toHaveTextContent('$15.00 (20%)')
+    // The coupon is after tax, so it's sized against subtotal plus tax.
+    expect(line('Coupon')).toHaveTextContent('$5.00 (~4.63%)')
+  })
+
+  it('shows the live equivalent in the other unit beside an amount input', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<TaxTipSection {...baseProps()} tip="18" tipAmountBase={90} />)
+    await user.click(line('Tip'))
+    expect(within(screen.getByLabelText('Tip amount').parentElement!).getByText('20%')).toBeInTheDocument()
+    rerender(<TaxTipSection {...baseProps()} tip="18%" tipAmountBase={90} />)
+    expect(within(screen.getByLabelText('Tip amount').parentElement!).getByText('$16.20')).toBeInTheDocument()
+  })
+
+  it('shows a discount’s equivalent without its sign', async () => {
+    const user = userEvent.setup()
+    render(<TaxTipSection {...baseProps()} additionalFees={[{ ...coupon, base: 'pre-tax' }]} />)
+    await user.click(line('Coupon'))
+    expect(within(screen.getByLabelText('Coupon amount').parentElement!).getByText('5%')).toBeInTheDocument()
+  })
+
   it('flags an invalid tip amount', () => {
     render(<TaxTipSection {...baseProps()} tip="abc" />)
     expect(line('Tip')).toHaveTextContent('Invalid amount')
@@ -161,7 +197,7 @@ describe('TaxTipSection', () => {
     render(<TaxTipSection {...baseProps()} additionalFees={[service, coupon]} totalTax={8} />)
     expect(line('Service')).toHaveTextContent('10% · before tax')
     expect(line('Service')).toHaveTextContent('$10.00')
-    expect(line('Coupon')).toHaveTextContent('$5.00 · after tax')
+    expect(line('Coupon')).toHaveTextContent('$5.00 (~4.63%) · after tax')
     expect(line('Coupon')).toHaveTextContent('−$5.00')
   })
 

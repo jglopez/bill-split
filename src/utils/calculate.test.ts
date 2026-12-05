@@ -230,6 +230,24 @@ describe('calculateBreakdown', () => {
     expect(bd.perPerson[1].subtotal).toEqual(5)
   })
 
+  it('exposes the base a percentage tax is sized against', () => {
+    const s = state({
+      participants: [p('A')],
+      items: [item('x', '100'), item('y', '20', null, false)],
+      tax: '10%',
+      additionalFees: [fee('coupon', '-10%')],
+    })
+    const bd = calculateBreakdown(s)
+    // Taxable $100, less the coupon's $12 (10% of the $120 subtotal).
+    expect(bd.taxAmountBase).toBeCloseTo(88)
+    expect(bd.totalTax).toBeCloseTo(bd.taxAmountBase * 0.1)
+  })
+
+  it('reports no tax base when nothing is taxable', () => {
+    const s = state({ participants: [p('A')], items: [item('x', '10', null, false)], additionalFees: [fee('svc', '5')] })
+    expect(calculateBreakdown(s).taxAmountBase).toEqual(0)
+  })
+
   it('three-way split: per-person subtotals sum to total in cents', () => {
     const s = state({
       participants: [p('A'), p('B'), p('C')],
