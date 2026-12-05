@@ -33,7 +33,7 @@ describe('App', () => {
 
     expect(screen.getByLabelText('Rename Alice')).toBeInTheDocument()
     expect(screen.getByLabelText('Rename Bob')).toBeInTheDocument()
-    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Item' })).toBeInTheDocument()
     expect(screen.getByLabelText('Who paid the bill')).toBeInTheDocument()
   })
 

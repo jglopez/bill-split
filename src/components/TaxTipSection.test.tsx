@@ -1,8 +1,20 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TaxTipSection } from './TaxTipSection'
+import { SM_BREAKPOINT_PX } from '../hooks/useIsMobile'
 import type { AdditionalFee } from '../types'
+
+const DEFAULT_WIDTH = window.innerWidth
+
+function setInnerWidth(width: number) {
+  Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true })
+  window.dispatchEvent(new Event('resize'))
+}
+
+afterEach(() => {
+  setInnerWidth(DEFAULT_WIDTH)
+})
 
 function baseProps() {
   return {
@@ -33,7 +45,9 @@ const line = (name: string) => screen.getByRole('button', { name: new RegExp(`^$
 const service: AdditionalFee = { id: 'f1', name: 'Service', amount: '10%', base: 'pre-tax' }
 const coupon: AdditionalFee = { id: 'f2', name: 'Coupon', amount: '-5', base: 'post-tax' }
 
-describe('TaxTipSection', () => {
+describe('TaxTipSection on a phone', () => {
+  beforeEach(() => setInnerWidth(SM_BREAKPOINT_PX - 1))
+
   it('starts with every line closed and shows each line’s rate and real amount', () => {
     render(<TaxTipSection {...baseProps()} tax="8.5%" totalTax={7.65} tip="20%" />)
     expect(line('Tax')).toHaveAttribute('aria-expanded', 'false')
@@ -271,18 +285,15 @@ describe('TaxTipSection', () => {
     expect(props.onRemoveFee).toHaveBeenCalledWith('f2')
   })
 
-  it.each([
-    ['+ Add fee', false, 'Fee name'],
-    ['+ Add discount', true, 'Discount name'],
-  ])('"%s" adds a line and opens it with its name focused', async (button, discount, nameLabel) => {
+  it('adds a line and opens it with its name focused', async () => {
     const user = userEvent.setup()
     const props = baseProps()
     const { rerender } = render(<TaxTipSection {...props} />)
-    await user.click(screen.getByRole('button', { name: button }))
-    expect(props.onAddFee).toHaveBeenCalledWith(discount)
-    const added: AdditionalFee = { id: 'f-new', name: '', amount: discount ? '-' : '', base: 'pre-tax' }
-    rerender(<TaxTipSection {...props} additionalFees={[added]} />)
-    expect(screen.getByLabelText(nameLabel)).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: '+ Add fee or discount' }))
+    expect(props.onAddFee).toHaveBeenCalled()
+    rerender(<TaxTipSection {...props} additionalFees={[{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }]} />)
+    expect(line('Fee')).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByLabelText('Fee name')).toHaveFocus()
   })
 
   it('drops a fee that was closed while still blank', async () => {
@@ -300,6 +311,58 @@ describe('TaxTipSection', () => {
     render(<TaxTipSection {...props} additionalFees={[{ ...service, amount: '' }]} />)
     await user.click(line('Service'))
     await user.click(line('Service'))
+    expect(props.onRemoveFee).not.toHaveBeenCalled()
+  })
+})
+
+describe('TaxTipSection on a wide screen', () => {
+  beforeEach(() => setInnerWidth(SM_BREAKPOINT_PX))
+
+  it('shows every option at once, with nothing to open', () => {
+    render(<TaxTipSection {...baseProps()} tip="20%" additionalFees={[service, { ...coupon, base: 'pre-tax' }]} />)
+    expect(screen.queryByRole('button', { expanded: false })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Tax amount')).toBeInTheDocument()
+    expect(screen.getByLabelText('Tip amount')).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: 'Tip before or after tax' })).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: 'Tip before or after discounts' })).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup', { name: 'Tip before or after fees' })).toBeInTheDocument()
+    expect(screen.getAllByRole('radiogroup', { name: 'Fee or discount' })).toHaveLength(2)
+    expect(screen.getAllByRole('radiogroup', { name: 'Before or after tax' })).toHaveLength(2)
+  })
+
+  it('shows each amount’s equivalent in the other unit in its own column', () => {
+    render(<TaxTipSection {...baseProps()} tip="15" tipAmountBase={75} additionalFees={[service]} />)
+    const tipRow = screen.getByRole('row', { name: /^Tip/ })
+    expect(within(tipRow).getByText('20%')).toBeInTheDocument()
+    const serviceRow = screen.getByLabelText('Service amount').closest('tr')!
+    expect(within(serviceRow).getByText('$10.00')).toBeInTheDocument()
+  })
+
+  it('edits a fee in place', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    render(<TaxTipSection {...props} additionalFees={[{ ...service, amount: '5' }]} />)
+    await user.click(screen.getByRole('radio', { name: 'Discount' }))
+    expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '-5' })
+    await user.click(screen.getAllByRole('radio', { name: 'After tax' })[1])
+    expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '5', base: 'post-tax' })
+    await user.click(screen.getByRole('button', { name: 'Remove Service' }))
+    expect(props.onRemoveFee).toHaveBeenCalledWith('f1')
+  })
+
+  it('flags an invalid fee amount', () => {
+    render(<TaxTipSection {...baseProps()} additionalFees={[{ ...service, amount: 'abc' }]} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid amount')
+  })
+
+  it('keeps a blank fee and focuses its name when one is added', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    const { rerender } = render(<TaxTipSection {...props} />)
+    await user.click(screen.getByRole('button', { name: '+ Add fee or discount' }))
+    rerender(<TaxTipSection {...props} additionalFees={[{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }]} />)
+    expect(screen.getByLabelText('Fee name')).toHaveFocus()
+    await user.click(screen.getByLabelText('Tax amount'))
     expect(props.onRemoveFee).not.toHaveBeenCalled()
   })
 })

@@ -364,11 +364,6 @@ describe('reducer', () => {
     expect(next.additionalFees).toEqual([{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }])
   })
 
-  it('ADD_FEE with discount appends a blank discount that keeps its sign', () => {
-    const next = reducer(baseState({ additionalFees: [] }), { type: 'ADD_FEE', id: 'f-new', discount: true })
-    expect(next.additionalFees).toEqual([{ id: 'f-new', name: '', amount: '-', base: 'pre-tax' }])
-  })
-
   it('UPDATE_FEE replaces the matching fee', () => {
     const fee1 = { id: 'f1', name: 'Service', amount: '2', base: 'pre-tax' as const }
     const updated = { ...fee1, amount: '3' }
