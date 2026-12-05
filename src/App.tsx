@@ -70,20 +70,20 @@ export function App() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {incoming && (
         <SharedBillNotice incoming={incoming} onOpen={openIncoming} onDismiss={dismissIncoming} />
       )}
       {saveFailed && (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm text-amber-800"
+          className="flex items-center justify-between gap-3 bg-warning-soft border-b border-warning-line px-4 py-2 text-sm text-warning-ink-strong"
         >
           <span>Changes can't be saved — private browsing or storage is full.</span>
           <button
             onClick={dismissSaveWarning}
             aria-label="Dismiss"
-            className="text-amber-600 hover:text-amber-800 focus:outline-none font-medium"
+            className="text-warning-ink hover:text-warning-ink-strong focus:outline-none font-medium"
           >
             ×
           </button>
@@ -92,17 +92,17 @@ export function App() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Bill Split</h1>
+          <h1 className="text-2xl font-bold text-ink-strong">Bill Split</h1>
           <button
             onClick={() => setShowResetModal(true)}
             aria-haspopup="dialog"
-            className="text-sm text-gray-400 hover:text-red-500 focus:outline-none focus:text-red-500 transition-colors px-3 py-1.5 rounded border border-transparent hover:border-red-200 focus:border-red-200 min-h-[44px]"
+            className="text-sm text-ink-muted hover:text-danger-icon focus:outline-none focus:text-danger-icon transition-colors px-3 py-1.5 rounded border border-transparent hover:border-danger-line focus:border-danger-line min-h-[44px]"
           >
             Reset
           </button>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-4 sm:p-6">
           <BillNameInput name={state.name} onChange={setName} />
 
           {/* Participants */}
@@ -126,7 +126,7 @@ export function App() {
 
           {/* Tax, tip, and additional fees */}
           {state.participants.length > 0 && (
-            <div className="mt-4 border-t border-gray-100 pt-4">
+            <div className="mt-4 border-t border-line-faint pt-4">
               <TaxTipSection
                 tax={state.tax}
                 tip={state.tip}
@@ -187,7 +187,7 @@ export function App() {
           </ShareSection>
         </div>
 
-        <footer className="mt-6 text-center text-xs text-gray-400">
+        <footer className="mt-6 text-center text-xs text-ink-muted">
           <BuildInfo />
         </footer>
       </div>

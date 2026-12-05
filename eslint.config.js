@@ -1,6 +1,7 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
+import noPaletteColors from './eslint-rules/no-palette-colors.js'
 
 export default tseslint.config(
   js.configs.recommended,
@@ -13,6 +14,12 @@ export default tseslint.config(
       // don't duplicate the noUnusedLocals / noUnusedParameters tsc checks.
       '@typescript-eslint/no-unused-vars': 'off',
     },
+  },
+  {
+    // Colors come from the theme so every one has a dark mode value.
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { local: { rules: { 'no-palette-colors': noPaletteColors } } },
+    rules: { 'local/no-palette-colors': 'error' },
   },
   {
     // Test scripts run in Node and use console intentionally.

@@ -157,8 +157,8 @@ describe('SummarySection', () => {
         breakdown={calculateBreakdown(state)}
       />,
     )
-    expect(screen.getByText('+ Service')).toHaveClass('text-gray-700')
-    expect(screen.getByText('− Coupon')).toHaveClass('text-green-700')
+    expect(screen.getByText('+ Service')).toHaveClass('text-ink-soft')
+    expect(screen.getByText('− Coupon')).toHaveClass('text-success-ink')
   })
 
   it('omits a fee row entirely when its total is zero', () => {
@@ -236,7 +236,7 @@ describe('SummarySection', () => {
     )
     const coupon = billCard.getByText('− Coupon')
     expect(coupon.nextSibling).toHaveTextContent(formatAmount(breakdown.totalAdditionalFees[1]))
-    expect(coupon.parentElement).toHaveClass('text-green-700')
+    expect(coupon.parentElement).toHaveClass('text-success-ink')
     expect(billCard.getByText('Grand total').nextSibling).toHaveTextContent(
       formatAmount(breakdown.totalGrandTotal),
     )

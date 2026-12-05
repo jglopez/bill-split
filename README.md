@@ -17,6 +17,7 @@ An itemized bill-splitting tool. Add participants, enter line items, assign them
 - The summary ends with a link that opens the same bill in the app, ready to view or adjust. The bill travels in the link's `#` fragment, so it never reaches the server. Opening a link asks first if you already have a bill in progress
 - On phones, the "Bill total" card is titled with the bill's name (cut off with an ellipsis if long) and has its own share icon that sends just the bill link. Opening any bill link that doesn't point at one person jumps straight to that card, so visitors start at the simplest summary
 - On phones, the share icon on each person's receipt card sends a link that opens the bill scrolled to that person's card, highlighted for a moment, with a line saying what they owe (or copies it where there's no share sheet)
+- Dark mode that follows the phone or computer's light or dark setting, and switches live when that setting changes. Installed home screen apps match too
 - Session auto-saves to localStorage (survives page refresh)
 - Fully responsive: works on Safari on iOS, Chrome for Android, and desktop. On narrow phone screens the participants become a one-per-line list, and the items table and the summary turn into stacked cards (tap an item's split line to choose who shares it, and a long item name wraps onto more lines), so nothing scrolls sideways. Each person's summary card reads like their own itemized receipt: the items they share in, who they share each one with, and their part of each, then their subtotal, tax, tip, fees, and total
 
@@ -39,7 +40,7 @@ npm run build      # production build → dist/
 npm run preview    # preview the production build locally
 npm run preview:worker  # build, then serve it the way Cloudflare does (wrangler dev)
 npm run typecheck  # run TypeScript without emitting files
-npm run lint       # run ESLint on src/
+npm run lint       # run ESLint on src/ and eslint-rules/
 npm test           # run the unit tests
 ```
 

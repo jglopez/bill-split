@@ -45,8 +45,8 @@ export const STATUS_TIMEOUT_MS = 2000
 
 const VARIANT_CLASS = {
   primary:
-    'flex-1 bg-teal-600 text-white border border-teal-600 hover:bg-teal-700 hover:border-teal-700',
-  secondary: 'text-teal-700 bg-white border border-teal-200 hover:bg-teal-50',
+    'flex-1 bg-accent text-on-accent border border-accent hover:bg-accent-hover hover:border-accent-hover',
+  secondary: 'text-accent-ink bg-surface border border-accent-line hover:bg-accent-soft',
 }
 
 /**
@@ -121,15 +121,15 @@ export function ShareButton({
           disabled={disabled || busy}
           aria-label={name}
           title={name}
-          className="inline-flex items-center justify-center w-11 h-11 rounded-full text-gray-400 hover:text-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full text-ink-faint hover:text-accent-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {copied
-            ? <CheckIcon aria-hidden="true" className="w-3 h-3 text-teal-700" />
+            ? <CheckIcon aria-hidden="true" className="w-3 h-3 text-accent-ink" />
             : <Icon aria-hidden="true" className="w-4 h-4" />}
         </button>
         {/* Too little room for the outcome inside an icon, so it shows beside it. */}
         {status && !copied && (
-          <span aria-hidden="true" className="absolute right-full top-1/2 -translate-y-1/2 mr-1 whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white">
+          <span aria-hidden="true" className="absolute right-full top-1/2 -translate-y-1/2 mr-1 whitespace-nowrap rounded bg-inverse px-2 py-1 text-xs text-on-inverse">
             {status.text}
           </span>
         )}
@@ -146,7 +146,7 @@ export function ShareButton({
         type="button"
         onClick={handleClick}
         disabled={disabled || busy}
-        className={`text-sm font-medium rounded px-4 py-1.5 min-h-[44px] whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASS[variant]}`}
+        className={`text-sm font-medium rounded px-4 py-1.5 min-h-[44px] whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-surface disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASS[variant]}`}
       >
         {status?.text ?? name}
       </button>

@@ -89,7 +89,7 @@ export function ShareBillButtons({ state, breakdown, transactions }: Props) {
       />
       <ShareButton label="link" getContent={linkContent} disabled={!modules} />
       {loadFailed && (
-        <p className="basis-full text-xs text-gray-500">Reload the page to share this bill.</p>
+        <p className="basis-full text-xs text-ink-muted">Reload the page to share this bill.</p>
       )}
     </>
   )

@@ -47,7 +47,7 @@ export function PayerSection({
 
   return (
     <div className="mt-6">
-      <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
+      <h2 className="text-sm font-semibold text-ink-muted uppercase tracking-wide mb-2">
         Who paid?
       </h2>
 
@@ -61,9 +61,9 @@ export function PayerSection({
               value={mode}
               checked={payerMode === mode}
               onChange={() => onSetPayerMode(mode)}
-              className="text-teal-600 focus:ring-teal-500"
+              className="text-accent-ink focus:ring-ring"
             />
-            <span className="text-gray-700 capitalize">
+            <span className="text-ink-soft capitalize">
               {mode === 'single' ? 'One person' : 'Multiple people'}
             </span>
           </label>
@@ -76,7 +76,7 @@ export function PayerSection({
           value={singlePayerId}
           onChange={e => onSetSinglePayer(e.target.value)}
           aria-label="Who paid the bill"
-          className="max-w-full border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent min-h-[44px]"
+          className="max-w-full border border-line-strong rounded px-3 py-1.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent min-h-[44px]"
         >
           {participants.map(p => (
             <option key={p.id} value={p.id}>
@@ -92,8 +92,8 @@ export function PayerSection({
             const invalid = val !== '' && !isValidPrice(val)
             return (
               <div key={p.id} className="flex items-center gap-3 text-sm">
-                <span className="w-32 text-gray-700 truncate">{p.name}</span>
-                <span className="text-gray-400">$</span>
+                <span className="w-32 text-ink-soft truncate">{p.name}</span>
+                <span className="text-ink-muted">$</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -102,21 +102,21 @@ export function PayerSection({
                   placeholder="0.00"
                   aria-label={`Amount paid by ${p.name}`}
                   aria-invalid={invalid}
-                  className={`w-24 border-b border-dashed focus:outline-none bg-transparent py-0.5 tabular-nums placeholder-gray-300 ${
+                  className={`w-24 border-b border-dashed focus:outline-none bg-transparent py-0.5 tabular-nums placeholder-ink-ghost ${
                     invalid
-                      ? 'border-red-400 text-red-600'
-                      : 'border-gray-300 focus:border-gray-500 text-gray-800'
+                      ? 'border-danger-line-strong text-danger-ink'
+                      : 'border-line-strong focus:border-line-focus text-ink'
                   }`}
                 />
                 {invalid && (
-                  <span role="alert" className="text-xs text-red-600">Invalid amount</span>
+                  <span role="alert" className="text-xs text-danger-ink">Invalid amount</span>
                 )}
               </div>
             )
           })}
 
           {mismatch && (
-            <p role="status" className="text-xs text-amber-600 mt-1">
+            <p role="status" className="text-xs text-warning-ink mt-1">
               Total paid ({formatMoney(totalPaid)}) doesn't match the grand total ({formatMoney(grandTotal)}).
               Settlement will reflect the difference.
             </p>

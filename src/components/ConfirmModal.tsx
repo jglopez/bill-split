@@ -34,27 +34,27 @@ export function ConfirmModal({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40"
+        className="absolute inset-0 bg-scrim/40"
         onClick={onCancel}
         aria-hidden="true"
       />
 
       {/* Dialog */}
-      <div className="relative bg-white rounded-xl shadow-lg w-full max-w-sm p-6">
-        <h2 id="confirm-modal-title" className="text-base font-semibold text-gray-900 mb-2">
+      <div className="relative bg-surface rounded-xl shadow-lg w-full max-w-sm p-6">
+        <h2 id="confirm-modal-title" className="text-base font-semibold text-ink-strong mb-2">
           {title}
         </h2>
-        <p className="text-sm text-gray-500 mb-6">{message}</p>
+        <p className="text-sm text-ink-muted mb-6">{message}</p>
         <div className="flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 border border-gray-200 hover:border-gray-300 rounded-lg transition-colors"
+            className="px-4 py-2 text-sm text-ink-mid hover:text-ink border border-line hover:border-line-strong rounded-lg transition-colors"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-2 text-sm text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
+            className="px-4 py-2 text-sm text-on-danger bg-danger hover:bg-danger-hover rounded-lg transition-colors"
           >
             {confirmLabel}
           </button>

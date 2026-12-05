@@ -23,7 +23,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'vite-plugins/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'vite-plugins/**/*.test.ts', 'eslint-rules/**/*.test.js'],
     css: false,
     // Node's built-in localStorage (stable since Node 22) requires
     // --localstorage-file to actually work; without it, jsdom's window.localStorage

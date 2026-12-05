@@ -21,17 +21,17 @@ export function SettlementSection({ participants, transactions }: Props) {
 
   return (
     <div className="mt-6">
-      <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
+      <h2 className="text-sm font-semibold text-ink-muted uppercase tracking-wide mb-2">
         Settlement
       </h2>
       <ul className="space-y-1 text-sm">
         {transactions.map((t, i) => (
-          <li key={i} className="text-gray-700 [overflow-wrap:anywhere]">
+          <li key={i} className="text-ink-soft [overflow-wrap:anywhere]">
             <span className="font-medium">{nameById[t.fromId] ?? '?'}</span>
             {' pays '}
             <span className="font-medium">{nameById[t.toId] ?? '?'}</span>
             {' '}
-            <span className="tabular-nums font-semibold text-teal-700">
+            <span className="tabular-nums font-semibold text-accent-ink">
               {formatMoney(t.amount)}
             </span>
           </li>

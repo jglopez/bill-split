@@ -69,12 +69,12 @@ export function ParticipantSection({ participants, onAdd, onRemove, onRename, on
         placeholder="Add participant"
         aria-label="New participant name"
         maxLength={NAME_MAX_LENGTH}
-        className={`border border-gray-300 rounded-full px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent min-w-[140px] ${isMobile ? 'flex-1' : ''}`}
+        className={`border border-line-strong rounded-full px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent min-w-[140px] ${isMobile ? 'flex-1' : ''}`}
       />
       <button
         onClick={handleAdd}
         aria-label="Add participant"
-        className="h-8 w-8 flex-shrink-0 flex items-center justify-center rounded-full bg-teal-600 text-white hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 transition-colors"
+        className="h-8 w-8 flex-shrink-0 flex items-center justify-center rounded-full bg-accent text-on-accent hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-surface transition-colors"
       >
         <span aria-hidden="true" className="text-lg leading-none">+</span>
       </button>
@@ -83,7 +83,7 @@ export function ParticipantSection({ participants, onAdd, onRemove, onRename, on
 
   return (
     <div className="mb-6">
-      <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
+      <h2 className="text-sm font-semibold text-ink-muted uppercase tracking-wide mb-2">
         Participants
       </h2>
 
@@ -109,7 +109,7 @@ export function ParticipantSection({ participants, onAdd, onRemove, onRename, on
       )}
 
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p role="alert" className="mt-1 text-sm text-danger-ink">
           {error}
         </p>
       )}
@@ -134,13 +134,13 @@ function ParticipantChip({ participant, onRemove, onRename }: ChipProps) {
         <div className="flex items-center gap-1">
           <RenameInput participant={participant} rename={rename} className="rounded-full min-w-[100px]" />
           {rename.error && (
-            <span role="alert" className="text-xs text-red-600 absolute -bottom-5 left-0 whitespace-nowrap">
+            <span role="alert" className="text-xs text-danger-ink absolute -bottom-5 left-0 whitespace-nowrap">
               {rename.error}
             </span>
           )}
         </div>
       ) : (
-        <span className="inline-flex items-center gap-1 bg-teal-50 border border-teal-200 text-teal-800 rounded-full pl-3 pr-1 py-1 text-sm">
+        <span className="inline-flex items-center gap-1 bg-accent-soft border border-accent-line text-accent-ink-strong rounded-full pl-3 pr-1 py-1 text-sm">
           <button
             onClick={rename.start}
             aria-label={`Rename ${participant.name}`}
@@ -151,7 +151,7 @@ function ParticipantChip({ participant, onRemove, onRename }: ChipProps) {
           <button
             onClick={() => onRemove(participant.id)}
             aria-label={`Remove ${participant.name}`}
-            className="h-5 w-5 flex items-center justify-center rounded-full text-teal-500 hover:bg-teal-200 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-colors"
+            className="h-5 w-5 flex items-center justify-center rounded-full text-accent-ink hover:bg-accent-soft-hover hover:text-accent-ink-strong focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -214,7 +214,7 @@ function RenameInput({ participant, rename, className }: { participant: Particip
       onBlur={rename.commit}
       aria-label={`Rename ${participant.name}`}
       maxLength={NAME_MAX_LENGTH}
-      className={`border border-teal-400 px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${className}`}
+      className={`border border-accent-line-strong px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-ring ${className}`}
     />
   )
 }
@@ -249,7 +249,7 @@ function ParticipantList({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <ul aria-label="Participants" className="divide-y divide-gray-100 border-y border-gray-100">
+        <ul aria-label="Participants" className="divide-y divide-line-faint border-y border-line-faint">
           {participants.map(p => (
             <ParticipantRow key={p.id} participant={p} onRemove={onRemove} onRename={onRename} />
           ))}
@@ -270,9 +270,9 @@ function ParticipantRow({ participant, onRemove, onRename }: ChipProps) {
   }
 
   return (
-    <li ref={setNodeRef} style={style} className="flex min-h-11 items-center gap-1 bg-white text-sm">
+    <li ref={setNodeRef} style={style} className="flex min-h-11 items-center gap-1 bg-surface text-sm">
       <button
-        className="text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 min-h-11 w-8 flex-shrink-0 flex items-center justify-center"
+        className="text-ink-ghost hover:text-ink-muted cursor-grab active:cursor-grabbing touch-none rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-11 w-8 flex-shrink-0 flex items-center justify-center"
         aria-label={`Drag to reorder ${participant.name}`}
         {...attributes}
         {...listeners}
@@ -283,7 +283,7 @@ function ParticipantRow({ participant, onRemove, onRename }: ChipProps) {
         <div className="flex-1 min-w-0">
           <RenameInput participant={participant} rename={rename} className="w-full rounded" />
           {rename.error && (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-xs text-danger-ink">
               {rename.error}
             </p>
           )}
@@ -292,7 +292,7 @@ function ParticipantRow({ participant, onRemove, onRename }: ChipProps) {
         <button
           onClick={rename.start}
           aria-label={`Rename ${participant.name}`}
-          className="flex-1 min-w-0 min-h-11 truncate text-left text-gray-800 focus:outline-none focus-visible:underline"
+          className="flex-1 min-w-0 min-h-11 truncate text-left text-ink focus:outline-none focus-visible:underline"
         >
           {participant.name}
         </button>
@@ -300,7 +300,7 @@ function ParticipantRow({ participant, onRemove, onRename }: ChipProps) {
       <button
         onClick={() => onRemove(participant.id)}
         aria-label={`Remove ${participant.name}`}
-        className="min-h-11 min-w-11 flex-shrink-0 flex items-center justify-center text-gray-300 hover:text-red-400 focus:outline-none focus:text-red-400 transition-colors"
+        className="min-h-11 min-w-11 flex-shrink-0 flex items-center justify-center text-ink-ghost hover:text-danger-icon focus:outline-none focus:text-danger-icon transition-colors"
       >
         <span aria-hidden="true">×</span>
       </button>

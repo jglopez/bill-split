@@ -37,12 +37,12 @@ export function Toast({ message, seq, onDone }: Props) {
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       {message !== null && (
-        <div className="pointer-events-auto flex items-center gap-3 rounded-lg bg-gray-900/90 px-4 py-2 text-sm text-white shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-3 rounded-lg bg-inverse/90 px-4 py-2 text-sm text-on-inverse shadow-lg">
           <span>{message}</span>
           <button
             onClick={onDone}
             aria-label="Dismiss"
-            className="min-h-[44px] min-w-[44px] -my-2 -mr-3 font-medium text-gray-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-white rounded"
+            className="min-h-[44px] min-w-[44px] -my-2 -mr-3 font-medium text-on-inverse-muted hover:text-on-inverse focus:outline-none focus:ring-2 focus:ring-on-inverse rounded"
           >
             ×
           </button>
