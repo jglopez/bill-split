@@ -8,9 +8,10 @@
 //
 // The packed layout drops field names and ids. Participants are referred to
 // by their position in the list. Empty rows aren't stored: items and fees
-// with nothing typed in them (whitespace counts as nothing), such as the blank
-// row the app keeps at the end of the items. Opening a link skips any empty
-// fee rows that links made before this rule still carry. Layout:
+// with nothing typed in them, such as the blank row the app keeps at the end
+// of the items. Whitespace, and a fee amount's lone sign or percent mark,
+// count as nothing. Opening a link skips any empty fee rows that links made
+// before this rule still carry. Layout:
 //
 //   [ name, peopleNames, items, tax, tip, tipFlags, fees, payer ]
 //
@@ -60,7 +61,9 @@ export class PackedShapeError extends Error {
 }
 
 const isBlank = (text: string) => text.trim() === ''
-const isFilledFee = (fee: FeeV4) => !isBlank(fee.name) || !isBlank(fee.amount)
+// The sign and percent toggles can leave "-", "%" or "-%" in an amount nothing
+// was typed into, so those marks alone don't count as an amount.
+const isFilledFee = (fee: FeeV4) => !isBlank(fee.name) || !isBlank(fee.amount.replace(/[-%]/g, ''))
 
 export function pack(bill: BillV4): unknown[] {
   const position = new Map(bill.participants.map((p, i) => [p.id, i]))

@@ -139,6 +139,8 @@ describe('bill links', () => {
         { id: 'f3', name: ' ', amount: '  ', base: 'post-tax' },
         { id: 'f4', name: 'Service', amount: '', base: 'post-tax' },
         { id: 'f5', name: '', amount: '2', base: 'post-tax' },
+        { id: 'f6', name: '', amount: '-', base: 'pre-tax' },
+        { id: 'f7', name: '', amount: ' -% ', base: 'pre-tax' },
       ],
     }
     const opened = byName(await decodeBillHash(encodeBillHash(bill)))
@@ -156,6 +158,7 @@ describe('bill links', () => {
       additionalFees: [
         { id: 'f1', name: 'Coupon', amount: '-10%', base: 'pre-tax' },
         { id: 'f2', name: '', amount: '', base: 'pre-tax' },
+        { id: 'f3', name: '', amount: '-', base: 'pre-tax' },
       ],
     }
     // Packed the way links were written before empty rows were left out.
