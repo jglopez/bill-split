@@ -121,6 +121,10 @@ describe('useIncomingLink with a link to the bill already open', () => {
     expect(result.current.incoming).toBeNull()
     expect(load).not.toHaveBeenCalled()
     expect(window.location.hash).toBe('')
+    expect(result.current.alreadyOpen).toEqual({ seq: 1 })
+
+    act(() => result.current.clearAlreadyOpen())
+    expect(result.current.alreadyOpen).toBeNull()
   })
 
   it('scrolls to the person by their id in the open bill', async () => {
@@ -145,6 +149,7 @@ describe('useIncomingLink with a link to the bill already open', () => {
     })
     await waitFor(() => expect(result.current.focus?.seq).toBe(2))
     expect(result.current.incoming).toBeNull()
+    expect(result.current.alreadyOpen).toEqual({ seq: 2 })
   })
 
   it('still asks when the open bill has changed since the link was made', async () => {
@@ -156,5 +161,15 @@ describe('useIncomingLink with a link to the bill already open', () => {
     await waitFor(() => expect(result.current.incoming?.kind).toBe('bill'))
     expect(load).not.toHaveBeenCalled()
     expect(result.current.focus).toBeNull()
+    expect(result.current.alreadyOpen).toBeNull()
+  })
+
+  it('says nothing is already open when a link opens over a blank bill', async () => {
+    visit(new URL(billLinkUrl(bill, 'https://x.test/')).hash)
+    const load = vi.fn()
+    const { result } = renderHook(() => useIncomingLink(DEFAULT_STATE, load))
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+    expect(result.current.alreadyOpen).toBeNull()
   })
 })

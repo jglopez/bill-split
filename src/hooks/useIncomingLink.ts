@@ -12,7 +12,11 @@ import { clearIncomingLink, readIncomingLink, type IncomingLink } from '../share
  * chooses to `open` it or `dismiss` it, so a link never silently replaces
  * the bill in progress. A link that holds the bill already open (the same
  * content, ignoring ids) asks nothing either: there is nothing to replace,
- * so the bill stays as it is and only the scroll happens. Links that can't
+ * so the bill stays as it is, only the scroll happens, and `alreadyOpen`
+ * says so until `clearAlreadyOpen` is called (`seq` changes each time, like
+ * `focus`). The scroll alone isn't enough: on wide screens a bill-wide
+ * link doesn't scroll, so nothing would show that the link did anything.
+ * Links that can't
  * be opened also wait in `incoming`, so the app can say why.
  *
  * Once a shared bill is opened, `focus` says where the summary should scroll
@@ -32,6 +36,9 @@ export function useIncomingLink(state: BillState, load: (bill: BillState) => voi
     setFocus(prev => ({ participantId, seq: (prev?.seq ?? 0) + 1 }))
   }, [])
   const clearFocus = useCallback(() => setFocus(null), [])
+  const [alreadyOpen, setAlreadyOpen] = useState<{ seq: number } | null>(null)
+  const clearAlreadyOpen = useCallback(() => setAlreadyOpen(null), [])
+  const seqRef = useRef(0)
   // The bill as of the latest render, read when a link finishes decoding.
   const stateRef = useRef(state)
   useEffect(() => {
@@ -46,6 +53,8 @@ export function useIncomingLink(state: BillState, load: (bill: BillState) => voi
         if (!active || !link) return
         if (link.kind === 'bill' && link.sameAsCurrent) {
           focusOn(link.personId)
+          seqRef.current += 1
+          setAlreadyOpen({ seq: seqRef.current })
           clearIncomingLink()
           setIncoming(null)
           return
@@ -83,5 +92,5 @@ export function useIncomingLink(state: BillState, load: (bill: BillState) => voi
     setIncoming(null)
   }, [])
 
-  return { incoming, open, dismiss, focus, clearFocus }
+  return { incoming, open, dismiss, focus, clearFocus, alreadyOpen, clearAlreadyOpen }
 }
