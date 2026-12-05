@@ -1,78 +1,52 @@
 import { readFileSync } from 'node:fs'
+import Color from 'colorjs.io'
+import postcss, { type AtRule, type Container } from 'postcss'
 import { describe, expect, it } from 'vitest'
 
 // Checks the theme colors in theme.css without a browser: it resolves each
-// token to its Tailwind palette color, converts that to sRGB, and measures
-// contrast the way WCAG 2 does.
+// token to its Tailwind palette color and measures contrast the way WCAG 2
+// does. postcss reads the CSS, and Color.js does the color math.
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-type Oklch = [l: number, c: number, h: number]
-
-const palette = new Map<string, Oklch>([
-  ['white', [1, 0, 0]],
-  ['black', [0, 0, 0]],
-])
-for (const m of read('../node_modules/tailwindcss/theme.css').matchAll(
-  /--color-([a-z]+-\d+): oklch\(([\d.]+)% ([\d.]+) ([\d.]+|none)\)/g,
-)) {
-  // A hue of none (a pure gray) counts as 0, which the zero chroma ignores.
-  palette.set(m[1], [Number(m[2]) / 100, Number(m[3]), m[4] === 'none' ? 0 : Number(m[4])])
-}
-
-function tokens(block: string): Map<string, string> {
+/** The --color-* custom properties declared directly in a block, by name without the prefix. */
+function colorVars(block: Container | undefined): Map<string, string> {
   const map = new Map<string, string>()
-  for (const m of block.matchAll(/--color-([a-z-]+):\s*var\(--color-([a-z]+(?:-\d+)?)\);/g)) {
-    map.set(m[1], m[2])
-  }
+  block?.walkDecls(/^--color-/, (decl) => {
+    map.set(decl.prop.slice('--color-'.length), decl.value)
+  })
   return map
 }
 
-const themeCss = read('./theme.css')
-const lightBlock = /@theme\s*\{([\s\S]*?)\n\}/.exec(themeCss)?.[1] ?? ''
-const darkBlock = /@media \(prefers-color-scheme: dark\)\s*\{([\s\S]*?)\n\}/.exec(themeCss)?.[1] ?? ''
-const themes = { light: tokens(lightBlock), dark: tokens(darkBlock) }
+const atRule = (root: Container, name: string, params?: RegExp) => {
+  let found: AtRule | undefined
+  root.walkAtRules(name, (rule) => {
+    if (!found && (!params || params.test(rule.params))) found = rule
+  })
+  return found
+}
+
+const tailwindTheme = postcss.parse(read('../node_modules/tailwindcss/theme.css'))
+const palette = colorVars(atRule(tailwindTheme, 'theme'))
+
+const themeCss = postcss.parse(read('./theme.css'))
+const themes = {
+  light: colorVars(atRule(themeCss, 'theme')),
+  dark: colorVars(atRule(themeCss, 'media', /prefers-color-scheme:\s*dark/)),
+}
 type ThemeName = keyof typeof themes
 
-/** Linear sRGB channels, clamped to the sRGB gamut. */
-function linearRgb([l, c, h]: Oklch): [number, number, number] {
-  const a = c * Math.cos((h * Math.PI) / 180)
-  const b = c * Math.sin((h * Math.PI) / 180)
-  const l3 = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
-  const m3 = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
-  const s3 = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const rgb: [number, number, number] = [
-    4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
-    -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
-    -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
-  ]
-  return rgb.map((x) => Math.min(1, Math.max(0, x))) as [number, number, number]
-}
-
-function color(theme: ThemeName, token: string): Oklch {
-  const name = themes[theme].get(token)
-  const value = name && palette.get(name)
+function color(theme: ThemeName, token: string): Color {
+  const ref = /^var\(--color-([a-z0-9-]+)\)$/.exec(themes[theme].get(token) ?? '')
+  const value = ref && palette.get(ref[1])
   if (!value) throw new Error(`${theme} theme has no palette color for ${token}`)
-  return value
+  return new Color(value)
 }
 
-function luminance(c: Oklch): number {
-  const [r, g, b] = linearRgb(c)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
+const contrast = (theme: ThemeName, fg: string, bg: string) =>
+  color(theme, fg).contrast(color(theme, bg), 'WCAG21')
 
-function contrast(theme: ThemeName, fg: string, bg: string): number {
-  const [x, y] = [luminance(color(theme, fg)), luminance(color(theme, bg))]
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
-}
-
-function hex(c: Oklch): string {
-  const encode = (x: number) => {
-    const v = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055
-    return Math.round(v * 255).toString(16).padStart(2, '0')
-  }
-  return `#${linearRgb(c).map(encode).join('')}`
-}
+const hex = (c: Color) => c.to('srgb').toString({ format: 'hex', collapse: false })
 
 /** WCAG 2 AA minimum for normal-size text. */
 const TEXT_CONTRAST = 4.5
