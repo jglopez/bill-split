@@ -42,8 +42,7 @@ export async function readIncomingLink(
   }
 
   try {
-    // Links made before empty rows were left out may still carry some.
-    const bill = mod.withoutEmptyRows(await mod.decodeBillHash(hash))
+    const bill = await mod.decodeBillHash(hash)
     const { person } = splitBillHash(hash)
     const open = current?.()
     const sameAsCurrent = open !== undefined && mod.isSameBill(bill, open)

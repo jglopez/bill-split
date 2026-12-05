@@ -78,44 +78,22 @@ function fromBase64Url(text: string): Uint8Array {
   return Uint8Array.from(binary, ch => ch.charCodeAt(0))
 }
 
-const isBlank = (text: string) => text.trim() === ''
-
-/**
- * The bill without rows that hold nothing: items and fees or discounts whose
- * text fields are all blank. The app keeps a blank item row at the end, and
- * an unfinished fee row can linger too; neither means anything to someone
- * opening the bill. Links leave them out, opened links skip any that older
- * links still carry, and bills compare without them.
- */
-export function withoutEmptyRows(state: BillState): BillState {
-  return {
-    ...state,
-    items: state.items.filter(item => !isBlank(item.name) || !isBlank(item.price)),
-    additionalFees: state.additionalFees.filter(fee => !isBlank(fee.name) || !isBlank(fee.amount)),
-  }
-}
-
-/** The bill as a link carries it, before compression: no ids, no empty rows. */
-function packedJson(state: BillState): string {
-  return JSON.stringify(latest.pack(withoutEmptyRows(state)))
-}
-
 /**
  * The URL fragment, including its `#`, that opens this bill. Synchronous so
  * share buttons can build it during the tap itself.
  */
 export function encodeBillHash(state: BillState): string {
-  const json = packedJson(state)
+  const json = JSON.stringify(latest.pack(state))
   return `${BILL_HASH_PREFIX}${LATEST_LINK_FORMAT}.${toBase64Url(deflateSync(strToU8(json), { level: 9 }))}`
 }
 
 /**
  * Whether two bills hold the same content: everything a link carries, so
- * ids and empty rows don't count. A bill opened from a link gets fresh
+ * ids and blank item rows don't count. A bill opened from a link gets fresh
  * ids, so this is how to tell that a link holds the bill already open.
  */
 export function isSameBill(a: BillState, b: BillState): boolean {
-  return packedJson(a) === packedJson(b)
+  return JSON.stringify(latest.pack(a)) === JSON.stringify(latest.pack(b))
 }
 
 /** The app's own address, without any fragment. */

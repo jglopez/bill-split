@@ -12,7 +12,6 @@ import {
   personLinkUrl,
   encodeBillHash,
   formats,
-  withoutEmptyRows,
 } from './billLink'
 import * as v1 from './formats/v1'
 import { BILL_HASH_PREFIX, PERSON_PARAM, withPerson } from './hash'
@@ -149,7 +148,6 @@ describe('bill links', () => {
       ['Service', ''],
       ['', '2'],
     ])
-    expect(encodeBillHash(bill)).toBe(encodeBillHash(withoutEmptyRows(bill)))
   })
 
   it('skips empty fee rows that an older link still carries', async () => {
@@ -161,10 +159,12 @@ describe('bill links', () => {
       ],
     }
     // Packed the way links were written before empty rows were left out.
-    const data = deflateSync(strToU8(JSON.stringify(v1.pack(bill))), { level: 9 })
+    const packed = v1.pack({ ...bill, additionalFees: [] }) as unknown[]
+    packed[6] = bill.additionalFees.map(f => [f.name, f.amount, 0])
+    const data = deflateSync(strToU8(JSON.stringify(packed)), { level: 9 })
     const base64 = btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-    const link = await readIncomingLink(`${BILL_HASH_PREFIX}1.${base64}`)
-    expect(link?.kind === 'bill' && link.bill.additionalFees.map(f => f.name)).toEqual(['Coupon'])
+    const opened = await decodeBillHash(`${BILL_HASH_PREFIX}1.${base64}`)
+    expect(opened.additionalFees.map(f => f.name)).toEqual(['Coupon'])
   })
 
   it('treats bills that differ only by empty rows as the same bill', () => {

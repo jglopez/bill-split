@@ -7,8 +7,10 @@
 // migrations instead.
 //
 // The packed layout drops field names and ids. Participants are referred to
-// by their position in the list, and the blank row that the app keeps at the
-// end of the items isn't stored. Layout:
+// by their position in the list. Empty rows aren't stored: items and fees
+// with nothing typed in them (whitespace counts as nothing), such as the blank
+// row the app keeps at the end of the items. Opening a link skips any empty
+// fee rows that links made before this rule still carry. Layout:
 //
 //   [ name, peopleNames, items, tax, tip, tipFlags, fees, payer ]
 //
@@ -57,12 +59,15 @@ export class PackedShapeError extends Error {
   }
 }
 
+const isBlank = (text: string) => text.trim() === ''
+const isFilledFee = (fee: FeeV4) => !isBlank(fee.name) || !isBlank(fee.amount)
+
 export function pack(bill: BillV4): unknown[] {
   const position = new Map(bill.participants.map((p, i) => [p.id, i]))
   const positions = (ids: string[]) =>
     ids.flatMap(id => (position.has(id) ? [position.get(id)!] : []))
 
-  const items = bill.items.filter(item => item.name !== '' || item.price !== '')
+  const items = bill.items.filter(item => !isBlank(item.name) || !isBlank(item.price))
 
   let tipFlags = 0
   if (bill.tipBase === 'post-tax') tipFlags |= TIP_AFTER_TAX
@@ -80,7 +85,7 @@ export function pack(bill: BillV4): unknown[] {
     bill.tax,
     bill.tip,
     tipFlags,
-    bill.additionalFees.map(fee => [fee.name, fee.amount, fee.base === 'post-tax' ? 1 : 0]),
+    bill.additionalFees.filter(isFilledFee).map(fee => [fee.name, fee.amount, fee.base === 'post-tax' ? 1 : 0]),
     [
       bill.payerMode === 'multiple' ? 1 : 0,
       position.get(bill.singlePayerId) ?? -1,
@@ -136,7 +141,7 @@ export function unpack(data: unknown): BillV4 {
     const [feeName, amount, afterTax] = raw as unknown[]
     check(isString(feeName) && isString(amount) && isFlag(afterTax), 'fee fields')
     return { id: nanoid(), name: feeName, amount, base: afterTax === 1 ? 'post-tax' : 'pre-tax' }
-  })
+  }).filter(isFilledFee)
 
   check(Array.isArray(payer) && payer.length === 3, 'payer')
   const [multiple, single, paid] = payer as unknown[]
