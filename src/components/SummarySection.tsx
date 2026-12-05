@@ -374,7 +374,7 @@ function taxLabel(state: BillState): string {
 }
 
 function tipLabel(state: BillState): string {
-  return `+ Tip${rateSuffix(state.tip)}${state.tipBase === 'post-tax' ? ' incl. tax' : ''}`
+  return `+ Tip${rateSuffix(state.tip)}${state.tipBase === 'post-tax' ? ' after tax' : ''}`
 }
 
 /**
@@ -386,7 +386,7 @@ function tipLabel(state: BillState): string {
 function feeLabel(fee: AdditionalFee, isDiscount: boolean): string {
   const name = fee.name || (isDiscount ? 'Discount' : 'Fee')
   const amount = isDiscount ? fee.amount.trim().replace(/^-\s*/, '') : fee.amount
-  return `${isDiscount ? '−' : '+'} ${name}${rateSuffix(amount)}${fee.base === 'post-tax' ? ' incl. tax' : ''}`
+  return `${isDiscount ? '−' : '+'} ${name}${rateSuffix(amount)}${fee.base === 'post-tax' ? ' after tax' : ''}`
 }
 
 /**

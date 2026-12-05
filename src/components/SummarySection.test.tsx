@@ -139,7 +139,7 @@ describe('SummarySection', () => {
         breakdown={calculateBreakdown(state)}
       />,
     )
-    expect(screen.getByText('+ Service (18%) incl. tax')).toBeInTheDocument()
+    expect(screen.getByText('+ Service (18%) after tax')).toBeInTheDocument()
     expect(screen.getByText('− Coupon (10%)')).toBeInTheDocument()
   })
 
