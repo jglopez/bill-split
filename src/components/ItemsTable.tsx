@@ -49,11 +49,6 @@ interface Props {
   onRemoveItem: (id: string) => void
   onReorderItems: (fromIndex: number, toIndex: number) => void
   onReorderColumns: (fromIndex: number, toIndex: number) => void
-  /**
-   * Whether the bill charges any tax. Without it the per-item tax switch has
-   * nothing to do, so both layouts leave it out. Items keep their setting.
-   */
-  showTax: boolean
 }
 
 /**
@@ -82,7 +77,7 @@ interface Props {
  * The cards keep row dragging by the grip. With no columns to drag there,
  * ParticipantSection's one-per-line list reorders participants instead.
  */
-export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, onReorderItems, onReorderColumns, showTax }: Props) {
+export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, onReorderItems, onReorderColumns }: Props) {
   const allIds = participants.map(p => p.id)
   const isMobile = useIsMobile()
 
@@ -225,7 +220,6 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                         onToggleAll={() => toggleAllAssigned(item)}
                         onToggleParticipant={id => toggleParticipant(item, id)}
                         onUpdateItem={onUpdateItem}
-                        showTax={showTax}
                       />
                     )}
                   </SortableItemCard>
@@ -248,7 +242,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
               <th className="w-6" />
               <th className="text-left py-2 pr-3 font-medium text-gray-600 w-[35%]">Item</th>
               <th className="text-right py-2 px-2 font-medium text-gray-600 w-20">$</th>
-              {showTax && <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-14">taxed</th>}
+              <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-14">taxable</th>
               <SortableContext items={allIds} strategy={horizontalListSortingStrategy}>
                 {participants.map(p => (
                   <SortableColumnHeader key={p.id} participant={p} />
@@ -276,11 +270,9 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                     </td>
 
                     {/* Taxable toggle switch */}
-                    {showTax && (
-                      <td className="py-1 px-2 text-center">
-                        {blank ? null : <TaxableSwitch item={item} onUpdateItem={onUpdateItem} />}
-                      </td>
-                    )}
+                    <td className="py-1 px-2 text-center">
+                      {blank ? null : <TaxableSwitch item={item} onUpdateItem={onUpdateItem} />}
+                    </td>
 
                     {/* Per-participant column cells — rendered in column display order */}
                     {participants.map(p => {
@@ -549,7 +541,6 @@ function ItemAssignment({
   onToggleAll,
   onToggleParticipant,
   onUpdateItem,
-  showTax,
 }: {
   item: Item
   participants: Participant[]
@@ -559,9 +550,8 @@ function ItemAssignment({
   onToggleAll: () => void
   onToggleParticipant: (participantId: string) => void
   onUpdateItem: (item: Item) => void
-  showTax: boolean
 }) {
-  const noTax = showTax && item.taxable === false
+  const noTax = item.taxable === false
   const panelId = `assign-${item.id}`
   const assigned = participants.filter(p => isParticipantAssigned(item, p.id))
   const share = assigned.length > 0 ? getItemShare(item, assigned[0].id, participants.length) : 0
@@ -613,13 +603,9 @@ function ItemAssignment({
               onChange={onToggleAll}
               ariaLabel={`Assign "${item.name || 'item'}" to all participants`}
             />
-            {showTax && (
-              <>
-                {/* Sets the switch apart, so it doesn't read as part of "Everyone". */}
-                <span aria-hidden="true" className="h-6 flex-shrink-0 border-l border-gray-200 ml-1" />
-                <TaxableSwitch item={item} onUpdateItem={onUpdateItem} showLabel />
-              </>
-            )}
+            {/* Sets the switch apart, so it doesn't read as part of "Everyone". */}
+            <span aria-hidden="true" className="h-6 flex-shrink-0 border-l border-gray-200 ml-1" />
+            <TaxableSwitch item={item} onUpdateItem={onUpdateItem} showLabel />
           </div>
         </div>
       )}
@@ -783,8 +769,9 @@ function ItemPriceInput({
 
 /**
  * Taxable on/off switch. In the table the column header names it. The card
- * layout has no header, so it passes `showLabel` for a short visible label, a
- * verb that says what the switch does, and a full-size touch target.
+ * layout has no header, so it passes `showLabel` for a short visible label
+ * and a full-size touch target. The label stays the same whichever way the
+ * switch is set, so it never reads as a double negative.
  */
 function TaxableSwitch({
   item,
@@ -806,7 +793,7 @@ function TaxableSwitch({
         showLabel ? 'min-h-11 pl-2' : ''
       }`}
     >
-      {showLabel && <span className="text-xs text-gray-400">Charge tax</span>}
+      {showLabel && <span className="text-xs text-gray-400">Taxable</span>}
       <span
         aria-hidden="true"
         className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${

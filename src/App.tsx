@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useBillSplit, hasItemsToClear } from './hooks/useBillSplit'
 import { useAutoUpdate } from './hooks/useAutoUpdate'
 import { useIncomingLink } from './hooks/useIncomingLink'
-import { calculateBreakdown, calculateSettlement, parseAmount } from './utils/calculate'
+import { calculateBreakdown, calculateSettlement } from './utils/calculate'
 import { BillNameInput } from './components/BillNameInput'
 import { ParticipantSection } from './components/ParticipantSection'
 import { ItemsTable } from './components/ItemsTable'
@@ -122,7 +122,6 @@ export function App() {
             onRemoveItem={removeItem}
             onReorderItems={reorderItems}
             onReorderColumns={reorderParticipants}
-            showTax={parseAmount(state.tax, 1) !== 0}
           />
 
           {/* Tax, tip, and additional fees */}

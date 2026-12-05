@@ -44,7 +44,6 @@ function baseProps() {
     onRemoveItem: vi.fn(),
     onReorderItems: vi.fn(),
     onReorderColumns: vi.fn(),
-    showTax: true,
   }
 }
 
@@ -62,16 +61,6 @@ describe.each([
     if (layout === 'cards') openFirstCard()
     return result
   }
-
-  it('leaves out the tax switch and "no tax" note when the bill has no tax, keeping the item setting', () => {
-    const props = baseProps()
-    props.items[0].taxable = false
-    renderItems(<ItemsTable {...props} showTax={false} />)
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
-    expect(screen.queryByText('no tax')).not.toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'taxed' })).not.toBeInTheDocument()
-    expect(props.onUpdateItem).not.toHaveBeenCalled()
-  })
 
   it('shows a placeholder message when there are no participants', () => {
     renderItems(<ItemsTable {...baseProps()} participants={[]} items={[baseProps().items[1]]} />)
@@ -345,7 +334,7 @@ describe('ItemsTable (cards layout only)', () => {
     openFirstCard()
     const card = screen.getAllByRole('listitem')[0]
     const toggle = within(card).getByRole('switch', { name: 'Taxable: "Dinner"' })
-    expect(toggle).toHaveTextContent('Charge tax')
+    expect(toggle).toHaveTextContent('Taxable')
     const everyone = within(card).getByLabelText('Assign "Dinner" to all participants').closest('label')!
     expect(everyone).not.toContainElement(toggle)
     expect(everyone.parentElement).toContainElement(toggle)
