@@ -14,9 +14,10 @@ const palette = new Map<string, Oklch>([
   ['black', [0, 0, 0]],
 ])
 for (const m of read('../node_modules/tailwindcss/theme.css').matchAll(
-  /--color-([a-z]+-\d+): oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)/g,
+  /--color-([a-z]+-\d+): oklch\(([\d.]+)% ([\d.]+) ([\d.]+|none)\)/g,
 )) {
-  palette.set(m[1], [Number(m[2]) / 100, Number(m[3]), Number(m[4])])
+  // A hue of none (a pure gray) counts as 0, which the zero chroma ignores.
+  palette.set(m[1], [Number(m[2]) / 100, Number(m[3]), m[4] === 'none' ? 0 : Number(m[4])])
 }
 
 function tokens(block: string): Map<string, string> {

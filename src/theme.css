@@ -6,6 +6,8 @@
   theme.test.ts checks that each token has a dark value and that text pairs
   meet the contrast target.
 
+  Dark mode uses Tailwind's neutral grays, which have no blue tint.
+
   Light values live in @theme. Dark values override the same variables when the
   system asks for dark. Change a color here, not in a component.
 */
@@ -76,29 +78,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-page: var(--color-gray-950);
-    --color-surface: var(--color-gray-900);
-    --color-surface-hover: var(--color-gray-800);
-    --color-inverse: var(--color-gray-200);
-    --color-on-inverse: var(--color-gray-900);
-    --color-on-inverse-muted: var(--color-gray-600);
+    --color-page: var(--color-neutral-950);
+    --color-surface: var(--color-neutral-900);
+    --color-surface-hover: var(--color-neutral-800);
+    --color-inverse: var(--color-neutral-200);
+    --color-on-inverse: var(--color-neutral-900);
+    --color-on-inverse-muted: var(--color-neutral-600);
     --color-scrim: var(--color-black);
-    --color-knob: var(--color-gray-100);
+    --color-knob: var(--color-neutral-100);
 
-    --color-ink-strong: var(--color-gray-50);
-    --color-ink: var(--color-gray-100);
-    --color-ink-soft: var(--color-gray-200);
-    --color-ink-mid: var(--color-gray-300);
-    --color-ink-muted: var(--color-gray-400);
-    --color-ink-faint: var(--color-gray-500);
-    --color-ink-ghost: var(--color-gray-600);
+    --color-ink-strong: var(--color-neutral-50);
+    --color-ink: var(--color-neutral-100);
+    --color-ink-soft: var(--color-neutral-200);
+    --color-ink-mid: var(--color-neutral-300);
+    --color-ink-muted: var(--color-neutral-400);
+    --color-ink-faint: var(--color-neutral-500);
+    --color-ink-ghost: var(--color-neutral-600);
 
-    --color-line-faint: var(--color-gray-800);
-    --color-line: var(--color-gray-700);
-    --color-line-strong: var(--color-gray-600);
-    --color-line-hover: var(--color-gray-500);
-    --color-line-focus: var(--color-gray-400);
-    --color-track: var(--color-gray-600);
+    --color-line-faint: var(--color-neutral-800);
+    --color-line: var(--color-neutral-700);
+    --color-line-strong: var(--color-neutral-600);
+    --color-line-hover: var(--color-neutral-500);
+    --color-line-focus: var(--color-neutral-400);
+    --color-track: var(--color-neutral-600);
 
     --color-accent: var(--color-teal-700);
     --color-accent-hover: var(--color-teal-800);
