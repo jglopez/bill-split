@@ -88,10 +88,11 @@ const isBlank = (text: string) => text.trim() === ''
  * links still carry, and bills compare without them.
  */
 export function withoutEmptyRows(state: BillState): BillState {
-  const items = state.items.filter(item => !isBlank(item.name) || !isBlank(item.price))
-  const additionalFees = state.additionalFees.filter(fee => !isBlank(fee.name) || !isBlank(fee.amount))
-  if (items.length === state.items.length && additionalFees.length === state.additionalFees.length) return state
-  return { ...state, items, additionalFees }
+  return {
+    ...state,
+    items: state.items.filter(item => !isBlank(item.name) || !isBlank(item.price)),
+    additionalFees: state.additionalFees.filter(fee => !isBlank(fee.name) || !isBlank(fee.amount)),
+  }
 }
 
 /**
@@ -134,7 +135,7 @@ export function personLinkUrl(state: BillState, participantId: string, base: str
 
 /**
  * Read a bill from a URL fragment (including its `#`). The result is a
- * current-version bill with fresh ids and no empty rows. A person marker is ignored here; see
+ * current-version bill with fresh ids. A person marker is ignored here; see
  * splitBillHash.
  *
  * Rejects with NewerLinkError for links from a newer app, MalformedLinkError
@@ -177,6 +178,5 @@ export async function decodeBillHash(hash: string): Promise<BillState> {
     }
   }
   if (!isBillState(bill)) throw new MalformedLinkError('Bill link did not produce a valid bill')
-  // Links made before empty rows were left out may still carry some.
-  return withoutEmptyRows(bill)
+  return bill
 }

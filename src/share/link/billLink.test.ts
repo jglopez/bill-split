@@ -163,8 +163,8 @@ describe('bill links', () => {
     // Packed the way links were written before empty rows were left out.
     const data = deflateSync(strToU8(JSON.stringify(v1.pack(bill))), { level: 9 })
     const base64 = btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-    const opened = await decodeBillHash(`${BILL_HASH_PREFIX}1.${base64}`)
-    expect(opened.additionalFees.map(f => f.name)).toEqual(['Coupon'])
+    const link = await readIncomingLink(`${BILL_HASH_PREFIX}1.${base64}`)
+    expect(link?.kind === 'bill' && link.bill.additionalFees.map(f => f.name)).toEqual(['Coupon'])
   })
 
   it('treats bills that differ only by empty rows as the same bill', () => {
