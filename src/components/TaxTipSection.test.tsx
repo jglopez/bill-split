@@ -300,10 +300,39 @@ describe('TaxTipSection on a phone', () => {
   it('drops a fee that was closed while still blank', async () => {
     const user = userEvent.setup()
     const props = baseProps()
-    render(<TaxTipSection {...props} additionalFees={[{ id: 'f-blank', name: '', amount: '-', base: 'pre-tax' }]} />)
-    await user.click(line('Discount'))
+    const named: AdditionalFee = { id: 'f-blank', name: 'x', amount: '-', base: 'pre-tax' }
+    const { rerender } = render(<TaxTipSection {...props} additionalFees={[named]} />)
+    await user.click(line('x'))
+    rerender(<TaxTipSection {...props} additionalFees={[{ ...named, name: '  ' }]} />)
+    expect(props.onRemoveFee).not.toHaveBeenCalled()
     await user.click(line('Tax'))
     expect(props.onRemoveFee).toHaveBeenCalledWith('f-blank')
+  })
+
+  it.each([
+    ['nothing', ''],
+    ['a lone sign', '-'],
+    ['a lone "%"', '%'],
+    ['spaces', '  '],
+  ])('drops a blank fee saved earlier, with %s as its amount, when the section shows', (_label, amount) => {
+    const props = baseProps()
+    render(<TaxTipSection {...props} additionalFees={[{ id: 'f-old', name: ' ', amount, base: 'pre-tax' }, service]} />)
+    expect(props.onRemoveFee).toHaveBeenCalledTimes(1)
+    expect(props.onRemoveFee).toHaveBeenCalledWith('f-old')
+  })
+
+  it('keeps a fee with only a name or only an amount', () => {
+    const props = baseProps()
+    render(
+      <TaxTipSection
+        {...props}
+        additionalFees={[
+          { id: 'f-name', name: 'Corkage', amount: '', base: 'pre-tax' },
+          { id: 'f-amount', name: '', amount: '5', base: 'pre-tax' },
+        ]}
+      />,
+    )
+    expect(props.onRemoveFee).not.toHaveBeenCalled()
   })
 
   it('keeps a closed fee that has a name or an amount', async () => {
@@ -392,14 +421,36 @@ describe('TaxTipSection on a wide screen', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Invalid amount')
   })
 
-  it('keeps a blank fee and focuses its name when one is added', async () => {
+  it('focuses a new row’s name, and drops the row if focus leaves it blank', async () => {
     const user = userEvent.setup()
     const props = baseProps()
     const { rerender } = render(<TaxTipSection {...props} />)
     await user.click(screen.getByRole('button', { name: '+ Add fee / discount' }))
     rerender(<TaxTipSection {...props} additionalFees={[{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }]} />)
     expect(screen.getByLabelText('Fee name')).toHaveFocus()
+    // Moving within the row keeps it.
+    await user.click(screen.getByLabelText('fee amount'))
+    expect(props.onRemoveFee).not.toHaveBeenCalled()
     await user.click(screen.getByLabelText('Tax amount'))
+    expect(props.onRemoveFee).toHaveBeenCalledWith('f-new')
+  })
+
+  it('keeps a row that focus leaves once something is entered', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    render(<TaxTipSection {...props} additionalFees={[{ id: 'f1', name: 'Corkage', amount: '', base: 'pre-tax' }]} />)
+    await user.click(screen.getByLabelText('Fee name'))
+    await user.click(screen.getByLabelText('Tax amount'))
+    expect(props.onRemoveFee).not.toHaveBeenCalled()
+  })
+
+  it('keeps a blank row while one of its buttons is pressed', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    const { rerender } = render(<TaxTipSection {...props} />)
+    await user.click(screen.getByRole('button', { name: '+ Add fee / discount' }))
+    rerender(<TaxTipSection {...props} additionalFees={[{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }]} />)
+    await user.click(screen.getByRole('button', { name: 'Fee: switch to a discount' }))
     expect(props.onRemoveFee).not.toHaveBeenCalled()
   })
 })

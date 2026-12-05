@@ -91,6 +91,16 @@ export function TaxTipSection({
   // Set when a line was just added, so its editor focuses its first field.
   const [focusId, setFocusId] = useState<string | null>(null)
 
+  // A blank fee saved by an earlier visit (say, added and then left before the
+  // page closed) is dropped when the section first shows. Later ones are
+  // dropped when they're left: when their editor closes on a phone, or when
+  // focus leaves their row on a wide screen.
+  const dropBlankOnMount = useRef({ fees: additionalFees, remove: onRemoveFee })
+  useEffect(() => {
+    const { fees, remove } = dropBlankOnMount.current
+    for (const fee of fees) if (isBlankFee(fee)) remove(fee.id)
+  }, [])
+
   // Only a genuinely negative/positive parsed amount counts: a blank fee row
   // would otherwise reveal the tip's fee option before anything is entered.
   const hasPreTaxDiscount = additionalFees.some(
@@ -265,9 +275,12 @@ export function TaxTipSection({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** A fee with no name and no amount (a lone sign counts as no amount). */
+/**
+ * A fee with no name and no amount. Whitespace counts as blank, and so does a
+ * lone sign or "%" with no number.
+ */
 function isBlankFee(fee: AdditionalFee): boolean {
-  return fee.name.trim() === '' && stripSign(fee.amount) === ''
+  return fee.name.trim() === '' && splitAmountInput(stripSign(fee.amount)).numeric.trim() === ''
 }
 
 /** The fee turned into a discount (a negative amount) or back. */
@@ -705,6 +718,7 @@ function WideTable({
               autoFocus={focusId === fee.id}
               onChange={onUpdateFee}
               onRemove={() => onRemoveFee(fee.id)}
+              onLeaveBlank={() => onRemoveFee(fee.id)}
             />
           ))}
         </tbody>
@@ -728,6 +742,7 @@ function WideRow({
   children,
   options,
   remove,
+  onLeave,
 }: {
   sign: ReactNode
   name: ReactNode
@@ -735,11 +750,33 @@ function WideRow({
   children: [ReactNode, ReactNode] | ReactNode
   options?: ReactNode
   remove?: ReactNode
+  // Called when focus moves out of the row.
+  onLeave?: () => void
 }) {
   const [amount, rest] = Array.isArray(children) ? children : [children, null]
+  // Safari doesn't focus a button on click, so clicking one of this row's
+  // buttons blurs the row's field with nowhere to go. A press inside the row
+  // marks that blur as staying in the row.
+  const pressedInside = useRef(false)
+
+  function handleBlur(e: React.FocusEvent<HTMLTableRowElement>) {
+    if (!onLeave) return
+    const stayed = pressedInside.current || e.currentTarget.contains(e.relatedTarget as Node | null)
+    pressedInside.current = false
+    if (!stayed) onLeave()
+  }
+
   return (
     // Tall enough for a remove button, so rows without one match those with one.
-    <tr className="h-11 border-b border-line-faint">
+    <tr
+      className="h-11 border-b border-line-faint"
+      onPointerDown={() => {
+        pressedInside.current = true
+        // The blur, if any, comes with the press; clear the mark after it.
+        setTimeout(() => (pressedInside.current = false))
+      }}
+      onBlur={handleBlur}
+    >
       <td className="py-1 w-6 text-center">{sign}</td>
       <td className="py-1 pr-3">{name}</td>
       <td className="py-1 px-2 text-right">{amount}</td>
@@ -851,12 +888,15 @@ function WideFeeRow({
   autoFocus,
   onChange,
   onRemove,
+  onLeaveBlank,
 }: {
   fee: AdditionalFee
   base: number
   autoFocus: boolean
   onChange: (fee: AdditionalFee) => void
   onRemove: () => void
+  // Called when focus leaves the row while it's still blank.
+  onLeaveBlank: () => void
 }) {
   const isDiscount = isDiscountAmount(fee.amount)
   const kind = isDiscount ? 'discount' : 'fee'
@@ -868,6 +908,9 @@ function WideFeeRow({
 
   return (
     <WideRow
+      onLeave={() => {
+        if (isBlankFee(fee)) onLeaveBlank()
+      }}
       sign={
         <button
           type="button"
