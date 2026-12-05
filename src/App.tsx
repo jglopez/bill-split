@@ -15,6 +15,7 @@ import { ShareBillButtons } from './components/ShareBillButtons'
 import { ResetModal } from './components/ResetModal'
 import { BuildInfo } from './components/BuildInfo'
 import { SharedBillNotice } from './components/SharedBillNotice'
+import { Toast } from './components/Toast'
 
 export function App() {
   const {
@@ -53,6 +54,8 @@ export function App() {
     dismiss: dismissIncoming,
     focus,
     clearFocus,
+    alreadyOpen,
+    clearAlreadyOpen,
   } = useIncomingLink(state, load)
 
   // A reload would discard unsaved state, so only auto-update while saving works.
@@ -188,6 +191,11 @@ export function App() {
           <BuildInfo />
         </footer>
       </div>
+      <Toast
+        message={alreadyOpen ? 'This bill is already open.' : null}
+        seq={alreadyOpen?.seq ?? 0}
+        onDone={clearAlreadyOpen}
+      />
       {showResetModal && (
         <ResetModal
           hasParticipants={state.participants.length > 0}

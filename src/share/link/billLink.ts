@@ -87,6 +87,15 @@ export function encodeBillHash(state: BillState): string {
   return `${BILL_HASH_PREFIX}${LATEST_LINK_FORMAT}.${toBase64Url(deflateSync(strToU8(json), { level: 9 }))}`
 }
 
+/**
+ * Whether two bills hold the same content: everything a link carries, so
+ * ids and blank item rows don't count. A bill opened from a link gets fresh
+ * ids, so this is how to tell that a link holds the bill already open.
+ */
+export function isSameBill(a: BillState, b: BillState): boolean {
+  return JSON.stringify(latest.pack(a)) === JSON.stringify(latest.pack(b))
+}
+
 /** The app's own address, without any fragment. */
 export function appBaseUrl(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).href

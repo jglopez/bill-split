@@ -7,10 +7,13 @@ import { isBillHash, splitBillHash } from './hash'
 
 export type IncomingLink =
   /**
-   * `personId` is the participant the link points at (an id in `bill`), or
-   * null when it points at no one or at a position the bill doesn't have.
+   * `personId` is the participant the link points at, or null when it
+   * points at no one or at a position the bill doesn't have. It is an id in
+   * `bill`, except when `sameAsCurrent` is true: then the link holds the
+   * bill already open, and `personId` is an id in that open bill instead,
+   * so the app can scroll to the person without opening the link.
    */
-  | { kind: 'bill'; bill: BillState; personId: string | null }
+  | { kind: 'bill'; bill: BillState; personId: string | null; sameAsCurrent: boolean }
   /** Made by a newer version of the app. Updating should open it. */
   | { kind: 'newer' }
   /** Damaged or truncated. Nothing can open it. */
@@ -18,8 +21,17 @@ export type IncomingLink =
   /** The code to open it couldn't be fetched. The link may be fine. */
   | { kind: 'unavailable' }
 
-/** Read the bill link in `hash`, if there is one. Never rejects. */
-export async function readIncomingLink(hash: string): Promise<IncomingLink | null> {
+/**
+ * Read the bill link in `hash`, if there is one. Never rejects.
+ *
+ * `current` returns the bill open now. It is called once the link is
+ * decoded, so it sees the latest bill rather than the one open when the
+ * read started. Without it, no link counts as the same bill.
+ */
+export async function readIncomingLink(
+  hash: string,
+  current?: () => BillState,
+): Promise<IncomingLink | null> {
   if (!isBillHash(hash)) return null
 
   let mod: typeof import('./billLink')
@@ -32,8 +44,13 @@ export async function readIncomingLink(hash: string): Promise<IncomingLink | nul
   try {
     const bill = await mod.decodeBillHash(hash)
     const { person } = splitBillHash(hash)
-    const personId = person === null ? null : bill.participants[person]?.id ?? null
-    return { kind: 'bill', bill, personId }
+    const open = current?.()
+    const sameAsCurrent = open !== undefined && mod.isSameBill(bill, open)
+    // The same bill has the same people in the same places, so the position
+    // finds the person in the open bill too.
+    const target = sameAsCurrent ? open : bill
+    const personId = person === null ? null : target.participants[person]?.id ?? null
+    return { kind: 'bill', bill, personId, sameAsCurrent }
   } catch (err) {
     if (err instanceof mod.NewerLinkError) return { kind: 'newer' }
     if (err instanceof MigrationLoadError) return { kind: 'unavailable' }
