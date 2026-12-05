@@ -7,6 +7,7 @@ import {
   NewerLinkError,
   billLinkUrl,
   decodeBillHash,
+  isSameBill,
   personLinkUrl,
   encodeBillHash,
   formats,
@@ -189,6 +190,53 @@ describe('bill links', () => {
 
     it('refuses a person who is not on the bill', () => {
       expect(() => personLinkUrl(dinner, 'nobody', base)).toThrow(RangeError)
+    })
+  })
+
+  describe('telling whether a link holds the bill already open', () => {
+    it('matches a bill opened from its own link, despite fresh ids', async () => {
+      const opened = await decodeBillHash(encodeBillHash(dinner))
+      expect(opened.participants[0].id).not.toBe(dinner.participants[0].id)
+      expect(isSameBill(opened, dinner)).toBe(true)
+    })
+
+    it('ignores the blank item row', () => {
+      const withoutBlank = { ...dinner, items: dinner.items.filter(i => i.id !== 'blank') }
+      expect(isSameBill(withoutBlank, dinner)).toBe(true)
+    })
+
+    it.each<[string, (bill: BillState) => BillState]>([
+      ['the bill name', b => ({ ...b, name: `${b.name} 2` })],
+      ['a person name', b => ({ ...b, participants: b.participants.map((p, i) => (i === 0 ? { ...p, name: 'Alicia' } : p)) })],
+      ['the order of people', b => ({ ...b, participants: [...b.participants].reverse() })],
+      ['an item price', b => ({ ...b, items: b.items.map((it, i) => (i === 0 ? { ...it, price: '9.99' } : it)) })],
+      ['who shares an item', b => ({ ...b, items: b.items.map((it, i) => (i === 0 ? { ...it, assignedTo: ['p0'] } : it)) })],
+      ['whether an item is taxed', b => ({ ...b, items: b.items.map((it, i) => (i === 0 ? { ...it, taxable: false } : it)) })],
+      ['the tax', b => ({ ...b, tax: '9%' })],
+      ['the tip', b => ({ ...b, tip: '18%' })],
+      ['a tip option', b => ({ ...b, tipBase: 'pre-tax' })],
+      ['a fee', b => ({ ...b, additionalFees: b.additionalFees.slice(1) })],
+      ['the payer mode', b => ({ ...b, payerMode: 'single' })],
+      ['an amount paid', b => ({ ...b, amountPaid: { ...b.amountPaid, p1: '5' } })],
+    ])('tells bills apart by %s', (_, change) => {
+      expect(isSameBill(change(dinner), dinner)).toBe(false)
+    })
+
+    it('reports a link to the open bill as the same, with the person found in the open bill', async () => {
+      const link = await readIncomingLink(withPerson(encodeBillHash(dinner), 2), () => dinner)
+      expect(link).toEqual(expect.objectContaining({ kind: 'bill', sameAsCurrent: true, personId: 'p2' }))
+    })
+
+    it('reports a link to another bill as different, with the person found in the shared bill', async () => {
+      const other = { ...dinner, tip: '15%' }
+      const link = await readIncomingLink(withPerson(encodeBillHash(dinner), 2), () => other)
+      expect(link).toMatchObject({ kind: 'bill', sameAsCurrent: false })
+      if (link?.kind !== 'bill') throw new Error('expected a bill')
+      expect(link.personId).toBe(link.bill.participants[2].id)
+    })
+
+    it('reports no link as the same when it is not given the open bill', async () => {
+      expect(await readIncomingLink(encodeBillHash(dinner))).toMatchObject({ kind: 'bill', sameAsCurrent: false })
     })
   })
 

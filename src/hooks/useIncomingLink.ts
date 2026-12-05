@@ -10,8 +10,10 @@ import { clearIncomingLink, readIncomingLink, type IncomingLink } from '../share
  * If the current bill is blank, a shared bill opens straight away, since
  * nothing would be lost. Otherwise it waits in `incoming` until the person
  * chooses to `open` it or `dismiss` it, so a link never silently replaces
- * the bill in progress. Links that can't be opened also wait in `incoming`,
- * so the app can say why.
+ * the bill in progress. A link that holds the bill already open (the same
+ * content, ignoring ids) asks nothing either: there is nothing to replace,
+ * so the bill stays as it is and only the scroll happens. Links that can't
+ * be opened also wait in `incoming`, so the app can say why.
  *
  * Once a shared bill is opened, `focus` says where the summary should scroll
  * until `clearFocus` is called. A link can point at one person's receipt,
@@ -40,8 +42,14 @@ export function useIncomingLink(state: BillState, load: (bill: BillState) => voi
     let active = true
 
     function check() {
-      void readIncomingLink(window.location.hash).then(link => {
+      void readIncomingLink(window.location.hash, () => stateRef.current).then(link => {
         if (!active || !link) return
+        if (link.kind === 'bill' && link.sameAsCurrent) {
+          focusOn(link.personId)
+          clearIncomingLink()
+          setIncoming(null)
+          return
+        }
         if (link.kind === 'bill' && isBillBlank(stateRef.current)) {
           load(link.bill)
           focusOn(link.personId)
