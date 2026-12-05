@@ -40,7 +40,7 @@ npm run build      # production build → dist/
 npm run preview    # preview the production build locally
 npm run preview:worker  # build, then serve it the way Cloudflare does (wrangler dev)
 npm run typecheck  # run TypeScript without emitting files
-npm run lint       # run ESLint on src/
+npm run lint       # run ESLint on src/ and eslint-rules/
 npm test           # run the unit tests
 ```
 

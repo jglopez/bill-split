@@ -15,7 +15,7 @@
     "preview:worker": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/",
+    "lint": "eslint src/ eslint-rules/",
     "test": "vitest run",
     "test:watch": "vitest"
   },

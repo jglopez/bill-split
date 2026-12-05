@@ -156,7 +156,7 @@ export function TaxTipSection({
       {/* Add fee button */}
       <button
         onClick={onAddFee}
-        className="text-sm text-accent-ink hover:text-accent-ink focus:outline-none focus:underline underline-offset-2 min-h-[44px] px-1"
+        className="text-sm text-accent-ink hover:text-accent-ink-strong focus:outline-none focus:underline underline-offset-2 min-h-[44px] px-1"
       >
         + Add fee / discount
       </button>
@@ -232,7 +232,7 @@ function FeeRow({
         className={`text-xs px-1.5 py-0.5 rounded border transition-colors ${
           isDiscount
             ? 'border-success-line text-success-ink bg-success-soft'
-            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-muted'
+            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-mid'
         }`}
       >
         {isDiscount ? '−' : '+/−'}
@@ -317,7 +317,7 @@ function AmountInput({
         className={`text-xs px-1 py-0.5 rounded border transition-colors ${
           isPercent
             ? 'border-accent-line-strong text-accent-ink bg-accent-soft'
-            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-muted'
+            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-mid'
         }`}
       >
         %
