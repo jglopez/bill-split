@@ -9,7 +9,7 @@ An itemized bill-splitting tool. Add participants, enter line items, assign them
 - Add/remove participants inline on the same screen as items
 - Itemized line items with per-person assignment (checkboxes)
 - Tax, tip, and additional fees/discounts split proportionally
-- Tip and fee rows can be calculated on pre-tax or post-tax subtotal
+- Tip and fee rows can be calculated on pre-tax or post-tax subtotal. On phones, tax, tip, and fees show as one short list that reads like the receipt (each line's rate, rule, and real dollar amount); tap a line to edit it. Wide screens show them as a table with every option visible
 - Multi-payer support: one person paid, or split payment across multiple people
 - Settlement: minimal set of transactions to settle all debts
 - Drag a participant's column header in the items table to reorder people. The summary, settlement, share summary and bill links all follow that order. On narrow phone screens, drag the grip next to a name in the participant list instead

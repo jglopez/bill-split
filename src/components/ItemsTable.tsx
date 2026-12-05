@@ -27,6 +27,7 @@ import GripIcon from './icons/grip.svg?react'
 import CheckIcon from './icons/check.svg?react'
 import ChevronIcon from './icons/chevron.svg?react'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { usePublishBillColumns } from './billColumns'
 
 function isParticipantAssigned(item: Item, participantId: string): boolean {
   if (item.assignedTo === null) return true
@@ -80,6 +81,9 @@ interface Props {
 export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, onReorderItems, onReorderColumns }: Props) {
   const allIds = participants.map(p => p.id)
   const isMobile = useIsMobile()
+  // The fees table below lines its columns up with this table's.
+  const tableRef = useRef<HTMLTableElement>(null)
+  usePublishBillColumns(tableRef, [isMobile, participants])
 
   const [activeColumnId, setActiveColumnId] = useState<string | null>(null)
   // Narrow layout only: the one card whose participant list is open.
@@ -235,7 +239,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
   return (
     <div className="mb-2 overflow-x-auto overscroll-x-none -mx-4 px-4">
       <DndContext key="table" sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        <table className="w-full text-sm border-collapse min-w-[500px]">
+        <table ref={tableRef} className="w-full text-sm border-collapse min-w-[500px]">
           <thead>
             <tr className="border-b border-line">
               {/* Drag handle column — header is blank */}

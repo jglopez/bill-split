@@ -143,6 +143,10 @@ export interface BillBreakdown {
   // tipDiscountBase/tipFeeBase). Exposed so the UI's tip equivalent display
   // matches the real calculated tip instead of always using the raw subtotal.
   tipAmountBase: number
+  // The base a percentage tax is sized against: the taxable subtotal net of
+  // pre-tax fees and discounts, or 0 when nothing is taxable. Exposed so the
+  // UI can show what a dollar tax works out to as a rate.
+  taxAmountBase: number
   totalTax: number
   totalTip: number
   totalAdditionalFees: number[] // parallel to BillState.additionalFees
@@ -352,6 +356,7 @@ export function calculateBreakdown(state: BillState): BillBreakdown {
     totalTaxableSubtotal: taxableTotal,
     adjustedTotalSubtotal,
     tipAmountBase,
+    taxAmountBase: taxableTotal === 0 ? 0 : adjustedTaxableTotal,
     totalTax: taxTotal,
     totalTip: tipTotal,
     totalAdditionalFees,
