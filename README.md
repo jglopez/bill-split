@@ -70,8 +70,7 @@ The app is a static build served by a [Cloudflare Worker with static assets](htt
 - **Every push to `main`** builds with `npm run build:release` and deploys to production.
   The build waits briefly for the release tag so the footer can show the version.
 - **Every other branch** gets its own preview URL, posted as a comment on the PR.
-  Cloudflare's comment currently links only each deployment, so a temporary workflow (`.github/workflows/temporary-branch-preview-url.yml`) adds the branch's stable preview URL in a comment of its own.
-  Delete it once Cloudflare's comment shows that URL again.
+- Temporary: Cloudflare's PR comment currently omits that URL, so `.github/workflows/temporary-branch-preview-url.yml` posts it. Revert the PR that added it once Cloudflare shows the URL again.
 
 Merging to `main` also runs **Auto-release**, which reads the `version:major/minor/patch` label from the merged PR and creates a new semver tag and release.
 PRs require exactly one version label (`version:major`, `version:minor`, or `version:patch`) before merging.
