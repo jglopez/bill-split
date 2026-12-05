@@ -138,6 +138,7 @@ export function App() {
                 adjustedTotalSubtotal={breakdown.adjustedTotalSubtotal}
                 tipAmountBase={breakdown.tipAmountBase}
                 taxAmountBase={breakdown.taxAmountBase}
+                participantCount={state.participants.length}
                 totalTax={breakdown.totalTax}
                 onSetTax={setTax}
                 onSetTip={setTip}

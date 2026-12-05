@@ -27,6 +27,7 @@ import GripIcon from './icons/grip.svg?react'
 import CheckIcon from './icons/check.svg?react'
 import ChevronIcon from './icons/chevron.svg?react'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { BILL_COLUMN, billTableMinWidth } from './billColumns'
 
 function isParticipantAssigned(item: Item, participantId: string): boolean {
   if (item.assignedTo === null) return true
@@ -235,13 +236,17 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
   return (
     <div className="mb-2 overflow-x-auto overscroll-x-none -mx-4 px-4">
       <DndContext key="table" sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        <table className="w-full text-sm border-collapse min-w-[500px]">
+        {/* Shares its column grid with the tax, tip, and fees table below. */}
+        <table
+          className="w-full table-fixed text-sm border-collapse"
+          style={{ minWidth: billTableMinWidth(participants.length) }}
+        >
           <thead>
             <tr className="border-b border-line">
               {/* Drag handle column — header is blank */}
-              <th className="w-6" />
-              <th className="text-left py-2 pr-3 font-medium text-ink-mid w-[35%]">Item</th>
-              <th className="text-right py-2 px-2 font-medium text-ink-mid w-20">$</th>
+              <th className={BILL_COLUMN.handle} />
+              <th className={`text-left py-2 pr-3 font-medium text-ink-mid ${BILL_COLUMN.name}`}>Item</th>
+              <th className={`text-right py-2 px-2 font-medium text-ink-mid ${BILL_COLUMN.price}`}>$</th>
               <th className="text-center py-2 px-2 font-medium text-ink-muted text-xs w-14">taxable</th>
               <SortableContext items={allIds} strategy={horizontalListSortingStrategy}>
                 {participants.map(p => (
@@ -249,7 +254,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                 ))}
               </SortableContext>
               <th className="text-center py-2 px-2 font-medium text-ink-muted text-xs w-12">all</th>
-              <th className="w-8" />
+              <th className={BILL_COLUMN.remove} />
             </tr>
           </thead>
           <tbody>
@@ -417,7 +422,7 @@ function SortableColumnHeader({ participant }: { participant: Participant }) {
     <th
       ref={setNodeRef}
       style={style}
-      className="text-center py-2 px-1 font-medium text-ink-mid w-20"
+      className="text-center py-2 px-1 font-medium text-ink-mid"
     >
       <span
         className="block text-xs leading-tight max-w-[70px] mx-auto break-words cursor-grab active:cursor-grabbing select-none"

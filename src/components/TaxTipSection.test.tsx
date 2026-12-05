@@ -28,6 +28,7 @@ function baseProps() {
     adjustedTotalSubtotal: 100,
     tipAmountBase: 100,
     taxAmountBase: 100,
+    participantCount: 2,
     totalTax: 0,
     onSetTax: vi.fn(),
     onSetTip: vi.fn(),

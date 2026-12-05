@@ -11,6 +11,7 @@ import {
 import { formatAmount } from '../utils/format'
 import { NAME_MAX_LENGTH } from '../constants'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { BILL_COLUMN, billTableMinWidth } from './billColumns'
 import ChevronIcon from './icons/chevron.svg?react'
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   // What a percentage tax is sized against; used to show a dollar tax's rate.
   taxAmountBase: number
   totalTax: number
+  // Sizes the wide table like the items table, so their columns line up.
+  participantCount: number
   onSetTax: (v: string) => void
   onSetTip: (v: string) => void
   onSetTipBase: (b: FeesBase) => void
@@ -73,6 +76,7 @@ export function TaxTipSection({
   tipAmountBase,
   taxAmountBase,
   totalTax,
+  participantCount,
   onSetTax,
   onSetTip,
   onSetTipBase,
@@ -141,6 +145,7 @@ export function TaxTipSection({
         additionalFees={additionalFees}
         taxAmountBase={taxAmountBase}
         tipAmountBase={tipAmountBase}
+        participantCount={participantCount}
         feeBase={feeBase}
         showTipDiscount={hasPreTaxDiscount}
         showTipFee={hasPreTaxSurcharge}
@@ -592,10 +597,8 @@ function nextAmount(raw: string, current: { sign: string; isPercent: boolean; si
  * "− Coupon 10%") with its options as plain checkboxes after the amount, so
  * the values stand out and only the chosen state is spelled out.
  *
- * The columns match the items table above (the drag-handle column, the item
- * description, the price, the rest, and the remove column), so names and
- * amounts line up with the items' descriptions and prices. Both tables span
- * the same width, which is what keeps the percentage widths in step.
+ * The columns follow the items table's grid (see billColumns.ts), so names
+ * and amounts line up with the items' descriptions and prices.
  */
 function WideTable({
   tax,
@@ -606,6 +609,7 @@ function WideTable({
   additionalFees,
   taxAmountBase,
   tipAmountBase,
+  participantCount,
   feeBase,
   showTipDiscount,
   showTipFee,
@@ -627,6 +631,7 @@ function WideTable({
   additionalFees: AdditionalFee[]
   taxAmountBase: number
   tipAmountBase: number
+  participantCount: number
   feeBase: (fee: AdditionalFee) => number
   showTipDiscount: boolean
   showTipFee: boolean
@@ -645,14 +650,18 @@ function WideTable({
 
   return (
     <div className="mb-4 overflow-x-auto overscroll-x-none -mx-4 px-4">
-      <table aria-label="Tax, tip, and fees" className="w-full text-sm border-collapse min-w-[500px]">
-        {/* Same widths as the items table's columns. */}
+      <table
+        aria-label="Tax, tip, and fees"
+        className="w-full table-fixed text-sm border-collapse"
+        style={{ minWidth: billTableMinWidth(participantCount) }}
+      >
+        {/* The items table's column grid; options take the people's columns. */}
         <colgroup>
-          <col className="w-6" />
-          <col className="w-[35%]" />
-          <col className="w-20" />
+          <col className={BILL_COLUMN.handle} />
+          <col className={BILL_COLUMN.name} />
+          <col className={BILL_COLUMN.price} />
           <col />
-          <col className="w-8" />
+          <col className={BILL_COLUMN.remove} />
         </colgroup>
         <tbody>
           <WideRow sign="+" name={<span className="text-ink-mid">Tax</span>}>
@@ -729,7 +738,8 @@ function WideRow({
 }) {
   const [amount, rest] = Array.isArray(children) ? children : [children, null]
   return (
-    <tr className="border-b border-line-faint">
+    // Tall enough for a remove button, so rows without one match those with one.
+    <tr className="h-11 border-b border-line-faint">
       <td className="py-1 w-6 text-center">{sign}</td>
       <td className="py-1 pr-3">{name}</td>
       <td className="py-1 px-2 text-right">{amount}</td>
@@ -739,6 +749,7 @@ function WideRow({
           {options}
         </span>
       </td>
+      {/* Same cell and button size as the items' remove buttons, so the ×s line up. */}
       <td className="py-1 text-center">{remove}</td>
     </tr>
   )
@@ -896,7 +907,7 @@ function WideFeeRow({
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${fee.name || kind}`}
-          className="text-ink-ghost hover:text-danger-icon focus:outline-none focus-visible:text-danger-icon transition-colors min-h-8 w-8 flex items-center justify-center"
+          className="text-ink-ghost hover:text-danger-icon focus:outline-none focus-visible:text-danger-icon transition-colors min-h-11 min-w-11 flex items-center justify-center"
         >
           <span aria-hidden="true">×</span>
         </button>
