@@ -147,7 +147,8 @@ export type Action =
   | { type: 'SET_TIP_BASE'; base: FeesBase }
   | { type: 'SET_TIP_DISCOUNT_BASE'; base: TipDiscountBase }
   | { type: 'SET_TIP_FEE_BASE'; base: TipFeeBase }
-  | { type: 'ADD_FEE' }
+  // The caller picks the id, so it can open the new row right away.
+  | { type: 'ADD_FEE'; id: string; discount?: boolean }
   | { type: 'UPDATE_FEE'; fee: AdditionalFee }
   | { type: 'REMOVE_FEE'; id: string }
   | { type: 'SET_PAYER_MODE'; mode: PayerMode }
@@ -256,7 +257,9 @@ export function reducer(state: BillState, action: Action): BillState {
         ...state,
         additionalFees: [
           ...state.additionalFees,
-          { id: nanoid(), name: '', amount: '', base: 'pre-tax' },
+          // A blank discount holds just its sign, so it stays a discount
+          // before an amount is typed.
+          { id: action.id, name: '', amount: action.discount ? '-' : '', base: 'pre-tax' },
         ],
       }
 
@@ -392,7 +395,12 @@ export function useBillSplit() {
     (base: TipFeeBase) => dispatch({ type: 'SET_TIP_FEE_BASE', base }),
     [],
   )
-  const addFee = useCallback(() => dispatch({ type: 'ADD_FEE' }), [])
+  // Returns the new row's id.
+  const addFee = useCallback((discount = false) => {
+    const id = nanoid()
+    dispatch({ type: 'ADD_FEE', id, discount })
+    return id
+  }, [])
   const updateFee = useCallback(
     (fee: AdditionalFee) => dispatch({ type: 'UPDATE_FEE', fee }),
     [],

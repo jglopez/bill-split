@@ -127,14 +127,13 @@ export function App() {
           {/* Tax, tip, and additional fees */}
           {state.participants.length > 0 && (
             <div className="mt-4 border-t border-line-faint pt-4">
-              <TaxTipSection
+                            <TaxTipSection
                 tax={state.tax}
                 tip={state.tip}
                 tipBase={state.tipBase}
                 tipDiscountBase={state.tipDiscountBase}
                 tipFeeBase={state.tipFeeBase}
                 additionalFees={state.additionalFees}
-                taxableSubtotal={breakdown.totalTaxableSubtotal}
                 totalSubtotal={breakdown.totalSubtotal}
                 adjustedTotalSubtotal={breakdown.adjustedTotalSubtotal}
                 tipAmountBase={breakdown.tipAmountBase}

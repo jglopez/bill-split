@@ -360,11 +360,13 @@ describe('reducer', () => {
   })
 
   it('ADD_FEE appends a blank fee with a pre-tax base', () => {
-    const next = reducer(baseState({ additionalFees: [] }), { type: 'ADD_FEE' })
-    expect(next.additionalFees.length).toEqual(1)
-    expect(next.additionalFees[0].name).toEqual('')
-    expect(next.additionalFees[0].amount).toEqual('')
-    expect(next.additionalFees[0].base).toEqual('pre-tax')
+    const next = reducer(baseState({ additionalFees: [] }), { type: 'ADD_FEE', id: 'f-new' })
+    expect(next.additionalFees).toEqual([{ id: 'f-new', name: '', amount: '', base: 'pre-tax' }])
+  })
+
+  it('ADD_FEE with discount appends a blank discount that keeps its sign', () => {
+    const next = reducer(baseState({ additionalFees: [] }), { type: 'ADD_FEE', id: 'f-new', discount: true })
+    expect(next.additionalFees).toEqual([{ id: 'f-new', name: '', amount: '-', base: 'pre-tax' }])
   })
 
   it('UPDATE_FEE replaces the matching fee', () => {
