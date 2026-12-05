@@ -329,6 +329,17 @@ describe('ItemsTable (cards layout only)', () => {
     expect(within(card).getByLabelText('Assign "Dinner" to Alice').closest('label')).toHaveTextContent('Alice5.00')
   })
 
+  it('puts the taxable switch on its own labeled line after "Everyone", not on the "Everyone" line', () => {
+    render(<ItemsTable {...baseProps()} />)
+    openFirstCard()
+    const card = screen.getAllByRole('listitem')[0]
+    const toggle = within(card).getByRole('switch', { name: 'Taxable: "Dinner"' })
+    expect(toggle).toHaveTextContent('TaxedOff for items with no sales tax')
+    const everyone = within(card).getByLabelText('Assign "Dinner" to all participants').closest('label')!
+    expect(everyone).not.toContainElement(toggle)
+    expect(everyone.parentElement).not.toContainElement(toggle)
+  })
+
   it('keeps the share slot for an unassigned participant, so toggling never shifts the layout', () => {
     const props = baseProps()
     props.items[0].assignedTo = ['a']

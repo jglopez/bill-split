@@ -242,7 +242,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
               <th className="w-6" />
               <th className="text-left py-2 pr-3 font-medium text-gray-600 w-[35%]">Item</th>
               <th className="text-right py-2 px-2 font-medium text-gray-600 w-20">$</th>
-              <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-14">taxable</th>
+              <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-14">taxed</th>
               <SortableContext items={allIds} strategy={horizontalListSortingStrategy}>
                 {participants.map(p => (
                   <SortableColumnHeader key={p.id} participant={p} />
@@ -528,8 +528,9 @@ function SortableItemCard({
 /**
  * Who shares an item, for the narrow layout. Closed, it is one tappable line
  * summarizing the split. Open, it lists one participant per line (checkbox,
- * name, share), then "Everyone" and the taxable switch. Only one card is open
- * at a time, so a long bill stays short.
+ * name, share), then "Everyone", then the taxable switch on its own line so it
+ * doesn't read as part of who shares the item. Only one card is open at a
+ * time, so a long bill stays short.
  */
 function ItemAssignment({
   item,
@@ -594,14 +595,16 @@ function ItemAssignment({
               ariaLabel={`Assign "${item.name || 'item'}" to ${p.name}`}
             />
           ))}
-          <div className="flex items-center justify-between border-t border-gray-100">
+          <div className="border-t border-gray-100">
             <AssignRow
               label="Everyone"
               checked={isAssignedToAll}
               onChange={onToggleAll}
               ariaLabel={`Assign "${item.name || 'item'}" to all participants`}
             />
-            <TaxableSwitch item={item} onUpdateItem={onUpdateItem} showLabel />
+          </div>
+          <div className="border-t border-gray-100">
+            <TaxableSwitch item={item} onUpdateItem={onUpdateItem} row />
           </div>
         </div>
       )}
@@ -764,43 +767,55 @@ function ItemPriceInput({
 }
 
 /**
- * Taxable on/off switch. In the table the column header names it; the card
- * layout has no header, so it shows a short visible label and a full-size
- * touch target instead.
+ * Taxable on/off switch. In the table the column header names it. The card
+ * layout has no header, so it passes `row` to get a full-width line of its
+ * own with a label and a hint, the whole line being the touch target. The line
+ * is set in muted, smaller text so it stays secondary to choosing who shares
+ * the item, and its text lines up with the participant names above it.
  */
 function TaxableSwitch({
   item,
   onUpdateItem,
-  showLabel = false,
+  row = false,
 }: {
   item: Item
   onUpdateItem: (item: Item) => void
-  showLabel?: boolean
+  row?: boolean
 }) {
   const taxable = item.taxable !== false
+  const track = (
+    <span
+      aria-hidden="true"
+      className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
+        taxable ? 'bg-teal-600' : 'bg-gray-300'
+      }`}
+    >
+      <span
+        className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-white shadow transform transition-transform duration-200 ${
+          taxable ? 'translate-x-3' : 'translate-x-0'
+        }`}
+      />
+    </span>
+  )
   return (
     <button
       role="switch"
       aria-checked={taxable}
       aria-label={`Taxable: "${item.name || 'item'}"`}
       onClick={() => onUpdateItem({ ...item, taxable: taxable ? false : undefined })}
-      className={`group inline-flex items-center gap-1 align-middle rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
-        showLabel ? 'min-h-11 px-1' : ''
+      className={`group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
+        row
+          ? 'flex w-full min-h-11 items-center gap-3 py-1.5 pl-8 text-left'
+          : 'inline-flex items-center align-middle'
       }`}
     >
-      {showLabel && <span className="text-xs text-gray-400">tax</span>}
-      <span
-        aria-hidden="true"
-        className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
-          taxable ? 'bg-teal-600' : 'bg-gray-300'
-        }`}
-      >
-        <span
-          className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-white shadow transform transition-transform duration-200 ${
-            taxable ? 'translate-x-3' : 'translate-x-0'
-          }`}
-        />
-      </span>
+      {row && (
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm text-gray-400">Taxed</span>
+          <span className="block text-xs text-gray-300">Off for items with no sales tax</span>
+        </span>
+      )}
+      {track}
     </button>
   )
 }
