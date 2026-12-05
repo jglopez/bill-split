@@ -529,20 +529,6 @@ function AmountInput({
   const invalid = shown !== '' && !isValidAmount(shown)
   const equivalent = invalid || !showEquivalent ? null : getAmountEquivalent(shown + (isPercent ? '%' : ''), base)
 
-  function handleInputChange(raw: string) {
-    // "%" typed directly flips percent mode, like the switch.
-    const { isPercent: rawIsPercent, numeric } = splitAmountInput(raw)
-    const percent = rawIsPercent ? !isPercent : isPercent
-    // A "-" typed into a signed amount flips it between fee and discount.
-    let nextSign = sign
-    let rawNumeric = numeric
-    if (signed && rawNumeric.trim().startsWith('-')) {
-      nextSign = sign ? '' : '-'
-      rawNumeric = stripSign(rawNumeric)
-    }
-    onChange(nextSign + rawNumeric + (percent ? '%' : ''))
-  }
-
   return (
     <span className="inline-flex items-center gap-1 flex-shrink-0">
       {equivalent && (
@@ -552,7 +538,7 @@ function AmountInput({
         type="text"
         inputMode="decimal"
         value={shown}
-        onChange={e => handleInputChange(e.target.value)}
+        onChange={e => onChange(nextAmount(e.target.value, { sign, isPercent, signed }))}
         placeholder="0"
         aria-label={label}
         aria-invalid={invalid}
@@ -582,19 +568,34 @@ function AddButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** The other-unit equivalent of an amount, ignoring a discount's sign. */
-function equivalentOf(value: string, base: number): string | null {
-  const unsigned = stripSign(value)
-  return isValidAmount(unsigned) ? getAmountEquivalent(unsigned, base) : null
+/**
+ * The stored amount after the input's text changes to `raw`. A "%" typed in
+ * the input flips percent mode, like the unit switch. In a signed amount, a
+ * "-" typed in flips it between fee and discount.
+ */
+function nextAmount(raw: string, current: { sign: string; isPercent: boolean; signed: boolean }): string {
+  const { isPercent: rawIsPercent, numeric } = splitAmountInput(raw)
+  const percent = rawIsPercent ? !current.isPercent : current.isPercent
+  let sign = current.sign
+  let digits = numeric
+  if (current.signed && digits.trim().startsWith('-')) {
+    sign = sign ? '' : '-'
+    digits = stripSign(digits)
+  }
+  return sign + digits + (percent ? '%' : '')
 }
 
 // ─── Wide table ───────────────────────────────────────────────────────────────
 
 /**
- * The wide-screen layout: one row per line with every option showing. The
- * columns are name, amount, its equivalent in the other unit, whether it's a
- * fee or a discount, and whether it applies before or after tax. The tip's
- * discount and fee choices get a row of their own under it.
+ * The wide-screen layout. Each row reads like a summary line ("+ Tax 8.875%",
+ * "− Coupon 10%") with its options as plain checkboxes after the amount, so
+ * the values stand out and only the chosen state is spelled out.
+ *
+ * The columns match the items table above (the drag-handle column, the item
+ * description, the price, the rest, and the remove column), so names and
+ * amounts line up with the items' descriptions and prices. Both tables span
+ * the same width, which is what keeps the percentage widths in step.
  */
 function WideTable({
   tax,
@@ -641,92 +642,58 @@ function WideTable({
   onRemoveFee: (id: string) => void
 }) {
   const tipIsPercent = splitAmountInput(tip).isPercent
-  const cell = 'py-1.5 pr-3 align-middle'
 
   return (
-    <div className="mb-4">
-      <table aria-label="Tax, tip, and fees" className="text-sm border-collapse">
-        <thead>
-          <tr className="border-b border-line text-xs text-ink-muted">
-            <th className="text-left font-medium py-1 pr-3"><span className="sr-only">Name</span></th>
-            <th className="text-left font-medium py-1 pr-3">Amount</th>
-            <th className="text-left font-medium py-1 pr-3"><span className="sr-only">Equivalent</span></th>
-            <th className="text-left font-medium py-1 pr-3">Type</th>
-            <th className="text-left font-medium py-1 pr-3">Apply</th>
-            <th><span className="sr-only">Remove</span></th>
-          </tr>
-        </thead>
+    <div className="mb-4 overflow-x-auto overscroll-x-none -mx-4 px-4">
+      <table aria-label="Tax, tip, and fees" className="w-full text-sm border-collapse min-w-[500px]">
+        {/* Same widths as the items table's columns. */}
+        <colgroup>
+          <col className="w-6" />
+          <col className="w-[35%]" />
+          <col className="w-20" />
+          <col />
+          <col className="w-8" />
+        </colgroup>
         <tbody>
-          <tr className="border-b border-line-faint">
-            <th scope="row" className={`${cell} text-left font-normal text-ink-mid`}>Tax</th>
-            <td className={cell}>
-              <AmountInput value={tax} onChange={onSetTax} label="Tax amount" base={taxAmountBase} showEquivalent={false} />
-            </td>
-            <EquivalentCell value={tax} base={taxAmountBase} />
-            <td className={cell} />
-            <td className={`${cell} text-xs text-ink-muted`}>On taxable items</td>
-            <td />
-          </tr>
-          <tr className={showTipDiscount || showTipFee ? '' : 'border-b border-line-faint'}>
-            <th scope="row" className={`${cell} text-left font-normal text-ink-mid`}>Tip</th>
-            <td className={cell}>
-              <AmountInput value={tip} onChange={onSetTip} label="Tip amount" base={tipAmountBase} showEquivalent={false} />
-            </td>
-            <EquivalentCell value={tip} base={tipAmountBase} />
-            <td className={cell} />
-            <td className={cell}>
-              <span className="inline-flex items-center gap-2">
-                <Segmented
-                  label="Tip before or after tax"
-                  value={tipBase}
-                  onChange={onSetTipBase}
+          <WideRow sign="+" name={<span className="text-ink-mid">Tax</span>}>
+            {WideAmount({ value: tax, onChange: onSetTax, label: 'Tax amount', base: taxAmountBase })}
+          </WideRow>
+          <WideRow
+            sign="+"
+            name={<span className="text-ink-mid">Tip</span>}
+            options={
+              <>
+                <OptionCheckbox
+                  label="after tax"
+                  checked={tipBase === 'post-tax'}
                   disabled={!tipIsPercent}
-                  options={[['pre-tax', 'Before tax'], ['post-tax', 'After tax']]}
+                  onChange={c => onSetTipBase(c ? 'post-tax' : 'pre-tax')}
                 />
-                {!tipIsPercent && <span className="text-xs text-ink-muted">Only for a % tip</span>}
-              </span>
-            </td>
-            <td />
-          </tr>
-          {(showTipDiscount || showTipFee) && (
-            <tr className="border-b border-line-faint">
-              <td />
-              <td colSpan={5} className="pb-2 pr-3">
-                <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
-                  <span>Figure the tip on the bill…</span>
-                  {showTipDiscount && (
-                    <span className="inline-flex items-center gap-2">
-                      Discounts
-                      <Segmented
-                        label="Tip before or after discounts"
-                        value={tipDiscountBase}
-                        onChange={onSetTipDiscountBase}
-                        options={[['pre-discount', 'Before'], ['post-discount', 'After']]}
-                      />
-                    </span>
-                  )}
-                  {showTipFee && (
-                    <span className="inline-flex items-center gap-2">
-                      Fees
-                      <Segmented
-                        label="Tip before or after fees"
-                        value={tipFeeBase}
-                        onChange={onSetTipFeeBase}
-                        options={[['pre-fee', 'Before'], ['post-fee', 'After']]}
-                      />
-                    </span>
-                  )}
-                </span>
-              </td>
-            </tr>
-          )}
+                {showTipDiscount && (
+                  <OptionCheckbox
+                    label="after discounts"
+                    checked={tipDiscountBase === 'post-discount'}
+                    onChange={c => onSetTipDiscountBase(c ? 'post-discount' : 'pre-discount')}
+                  />
+                )}
+                {showTipFee && (
+                  <OptionCheckbox
+                    label="after fees"
+                    checked={tipFeeBase === 'post-fee'}
+                    onChange={c => onSetTipFeeBase(c ? 'post-fee' : 'pre-fee')}
+                  />
+                )}
+              </>
+            }
+          >
+            {WideAmount({ value: tip, onChange: onSetTip, label: 'Tip amount', base: tipAmountBase })}
+          </WideRow>
           {additionalFees.map(fee => (
             <WideFeeRow
               key={fee.id}
               fee={fee}
               base={feeBase(fee)}
               autoFocus={focusId === fee.id}
-              cell={cell}
               onChange={onUpdateFee}
               onRemove={() => onRemoveFee(fee.id)}
             />
@@ -735,22 +702,135 @@ function WideTable({
       </table>
       <AddButton onClick={onAdd} />
       <p className="text-xs text-ink-muted">
-        Before tax changes what tax is charged on. After tax is added on top and leaves tax unchanged.
+        Unchecked means before: a fee before tax changes what tax is charged on. A tip can be figured after tax only as a %.
       </p>
     </div>
   )
 }
 
-function EquivalentCell({ value, base, discount = false }: { value: string; base: number; discount?: boolean }) {
-  const equivalent = equivalentOf(value, base)
+/**
+ * One row of the wide table. `sign` sits in the drag-handle column; `amount`
+ * renders the amount and its unit chip, which span the price column and the
+ * start of the options column.
+ */
+function WideRow({
+  sign,
+  name,
+  children,
+  options,
+  remove,
+}: {
+  sign: ReactNode
+  name: ReactNode
+  // The amount input and what follows it (unit, equivalent).
+  children: [ReactNode, ReactNode] | ReactNode
+  options?: ReactNode
+  remove?: ReactNode
+}) {
+  const [amount, rest] = Array.isArray(children) ? children : [children, null]
   return (
-    <td className={`py-1.5 pr-3 align-middle text-xs tabular-nums whitespace-nowrap ${discount ? 'text-success-ink' : 'text-ink-muted'}`}>
-      {stripSign(value) !== '' && !isValidAmount(stripSign(value)) ? (
-        <span role="alert" className="text-danger-ink">Invalid amount</span>
+    <tr className="border-b border-line-faint">
+      <td className="py-1 w-6 text-center">{sign}</td>
+      <td className="py-1 pr-3">{name}</td>
+      <td className="py-1 px-2 text-right">{amount}</td>
+      <td className="py-1 pr-2">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {rest}
+          {options}
+        </span>
+      </td>
+      <td className="py-1 text-center">{remove}</td>
+    </tr>
+  )
+}
+
+/**
+ * The amount input for the wide table, as a pair: the input (for the price
+ * column) and its % chip with the equivalent in the other unit (for the
+ * column after it).
+ */
+function WideAmount({
+  value,
+  onChange,
+  label,
+  base,
+  signed = false,
+  discount = false,
+}: {
+  value: string
+  onChange: (v: string) => void
+  label: string
+  base: number
+  signed?: boolean
+  discount?: boolean
+}): [ReactNode, ReactNode] {
+  const { isPercent, numeric } = splitAmountInput(value)
+  const sign = signed && numeric.trim().startsWith('-') ? '-' : ''
+  const shown = signed ? stripSign(numeric) : numeric
+  const invalid = shown !== '' && !isValidAmount(shown)
+  const equivalent = invalid ? null : getAmountEquivalent(shown + (isPercent ? '%' : ''), base)
+
+  return [
+    <input
+      key="input"
+      type="text"
+      inputMode="decimal"
+      value={shown}
+      onChange={e => onChange(nextAmount(e.target.value, { sign, isPercent, signed }))}
+      placeholder="0"
+      aria-label={label}
+      aria-invalid={invalid}
+      className={`w-16 text-right bg-transparent border-0 border-b border-dashed focus:outline-none py-0.5 tabular-nums placeholder-ink-ghost ${
+        invalid ? 'border-danger-line-strong text-danger-ink' : 'border-line-strong focus:border-line-focus text-ink'
+      }`}
+    />,
+    <span key="unit" className="inline-flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onChange(sign + shown + (isPercent ? '' : '%'))}
+        aria-label={isPercent ? 'Switch to dollar amount' : 'Switch to percentage'}
+        aria-pressed={isPercent}
+        className={`text-xs px-1 py-0.5 rounded border transition-colors ${
+          isPercent
+            ? 'border-accent-line-strong text-accent-ink bg-accent-soft'
+            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-mid'
+        }`}
+      >
+        %
+      </button>
+      {/* A fixed-width slot, so the options after it line up from row to row. */}
+      {invalid ? (
+        <span role="alert" className="text-xs text-danger-ink">Invalid amount</span>
       ) : (
-        equivalent
+        <span className={`text-xs tabular-nums w-16 ${discount ? 'text-success-ink' : 'text-ink-muted'}`}>{equivalent}</span>
       )}
-    </td>
+    </span>,
+  ]
+}
+
+/** A small checkbox whose label names the checked state, such as "after tax". */
+function OptionCheckbox({
+  label,
+  checked,
+  onChange,
+  disabled = false,
+}: {
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled?: boolean
+}) {
+  return (
+    <label className={`inline-flex items-center gap-1 text-xs select-none ${disabled ? 'text-ink-faint cursor-not-allowed' : 'text-ink-muted cursor-pointer'}`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={e => onChange(e.target.checked)}
+        className="rounded border-line-strong text-accent-ink focus:ring-ring h-3.5 w-3.5"
+      />
+      {label}
+    </label>
   )
 }
 
@@ -758,14 +838,12 @@ function WideFeeRow({
   fee,
   base,
   autoFocus,
-  cell,
   onChange,
   onRemove,
 }: {
   fee: AdditionalFee
   base: number
   autoFocus: boolean
-  cell: string
   onChange: (fee: AdditionalFee) => void
   onRemove: () => void
 }) {
@@ -778,8 +856,21 @@ function WideFeeRow({
   }, [autoFocus])
 
   return (
-    <tr className="border-b border-line-faint">
-      <td className={cell}>
+    <WideRow
+      sign={
+        <button
+          type="button"
+          onClick={() => onChange(withKind(fee, !isDiscount))}
+          aria-label={isDiscount ? `${fee.name || 'Discount'}: switch to a fee` : `${fee.name || 'Fee'}: switch to a discount`}
+          title={isDiscount ? 'Discount. Click to make it a fee.' : 'Fee. Click to make it a discount.'}
+          className={`w-6 min-h-8 rounded text-base leading-none hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            isDiscount ? 'text-success-ink' : 'text-ink-mid'
+          }`}
+        >
+          {isDiscount ? '−' : '+'}
+        </button>
+      }
+      name={
         <input
           ref={nameRef}
           type="text"
@@ -788,48 +879,37 @@ function WideFeeRow({
           placeholder={isDiscount ? 'Discount name' : 'Fee name'}
           aria-label={isDiscount ? 'Discount name' : 'Fee name'}
           maxLength={NAME_MAX_LENGTH}
-          className={`w-36 border-b border-dashed border-line-strong focus:border-line-focus focus:outline-none bg-transparent py-0.5 placeholder-ink-ghost ${
+          className={`w-full bg-transparent border-0 border-b border-dashed border-line-strong focus:border-line-focus focus:outline-none py-0.5 placeholder-ink-ghost ${
             isDiscount ? 'text-success-ink' : 'text-ink'
           }`}
         />
-      </td>
-      <td className={cell}>
-        <AmountInput
-          value={fee.amount}
-          onChange={amount => onChange({ ...fee, amount })}
-          label={`${fee.name || kind} amount`}
-          base={base}
-          signed
-          showEquivalent={false}
+      }
+      options={
+        <OptionCheckbox
+          label="after tax"
+          checked={fee.base === 'post-tax'}
+          onChange={c => onChange({ ...fee, base: c ? 'post-tax' : 'pre-tax' })}
         />
-      </td>
-      <EquivalentCell value={fee.amount} base={base} discount={isDiscount} />
-      <td className={cell}>
-        <Segmented
-          label="Fee or discount"
-          value={isDiscount ? 'discount' : 'fee'}
-          onChange={v => onChange(withKind(fee, v === 'discount'))}
-          options={[['fee', 'Fee'], ['discount', 'Discount']]}
-        />
-      </td>
-      <td className={cell}>
-        <Segmented
-          label="Before or after tax"
-          value={fee.base}
-          onChange={b => onChange({ ...fee, base: b })}
-          options={[['pre-tax', 'Before tax'], ['post-tax', 'After tax']]}
-        />
-      </td>
-      <td className="align-middle">
+      }
+      remove={
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${fee.name || kind}`}
-          className="text-ink-ghost hover:text-danger-icon focus:outline-none focus-visible:text-danger-icon transition-colors min-h-11 min-w-11 flex items-center justify-center"
+          className="text-ink-ghost hover:text-danger-icon focus:outline-none focus-visible:text-danger-icon transition-colors min-h-8 w-8 flex items-center justify-center"
         >
           <span aria-hidden="true">×</span>
         </button>
-      </td>
-    </tr>
+      }
+    >
+      {WideAmount({
+        value: fee.amount,
+        onChange: amount => onChange({ ...fee, amount }),
+        label: `${fee.name || kind} amount`,
+        base,
+        signed: true,
+        discount: isDiscount,
+      })}
+    </WideRow>
   )
 }

@@ -323,31 +323,67 @@ describe('TaxTipSection on a wide screen', () => {
     expect(screen.queryByRole('button', { expanded: false })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Tax amount')).toBeInTheDocument()
     expect(screen.getByLabelText('Tip amount')).toBeInTheDocument()
-    expect(screen.getByRole('radiogroup', { name: 'Tip before or after tax' })).toBeInTheDocument()
-    expect(screen.getByRole('radiogroup', { name: 'Tip before or after discounts' })).toBeInTheDocument()
-    expect(screen.getByRole('radiogroup', { name: 'Tip before or after fees' })).toBeInTheDocument()
-    expect(screen.getAllByRole('radiogroup', { name: 'Fee or discount' })).toHaveLength(2)
-    expect(screen.getAllByRole('radiogroup', { name: 'Before or after tax' })).toHaveLength(2)
+    expect(screen.getAllByRole('checkbox', { name: 'after tax' })).toHaveLength(3)
+    expect(screen.getByRole('checkbox', { name: 'after discounts' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'after fees' })).toBeInTheDocument()
   })
 
-  it('shows each amount’s equivalent in the other unit in its own column', () => {
+  it('shows each row as a sign, a name, and an amount', () => {
+    render(<TaxTipSection {...baseProps()} additionalFees={[service, coupon]} />)
+    const rows = screen.getAllByRole('row')
+    expect(rows.map(r => r.cells[0].textContent)).toEqual(['+', '+', '+', '−'])
+    expect(rows[0]).toHaveTextContent('Tax')
+    expect(screen.getByLabelText('Coupon amount')).toHaveValue('5')
+  })
+
+  it('shows each amount’s equivalent in the other unit after it', () => {
     render(<TaxTipSection {...baseProps()} tip="15" tipAmountBase={75} additionalFees={[service]} />)
-    const tipRow = screen.getByRole('row', { name: /^Tip/ })
+    const tipRow = screen.getByLabelText('Tip amount').closest('tr')!
     expect(within(tipRow).getByText('20%')).toBeInTheDocument()
     const serviceRow = screen.getByLabelText('Service amount').closest('tr')!
     expect(within(serviceRow).getByText('$10.00')).toBeInTheDocument()
+  })
+
+  it('lets a percent tip be figured after tax, but not a dollar tip', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    const { rerender } = render(<TaxTipSection {...props} tip="20" />)
+    expect(screen.getByRole('checkbox', { name: 'after tax' })).toBeDisabled()
+    rerender(<TaxTipSection {...props} tip="20%" />)
+    await user.click(screen.getByRole('checkbox', { name: 'after tax' }))
+    expect(props.onSetTipBase).toHaveBeenCalledWith('post-tax')
+  })
+
+  it('sets the tip’s discount and fee choices', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    render(<TaxTipSection {...props} tip="20%" additionalFees={[service, { ...coupon, base: 'pre-tax' }]} />)
+    await user.click(screen.getByRole('checkbox', { name: 'after discounts' }))
+    expect(props.onSetTipDiscountBase).toHaveBeenCalledWith('post-discount')
+    await user.click(screen.getByRole('checkbox', { name: 'after fees' }))
+    expect(props.onSetTipFeeBase).toHaveBeenCalledWith('post-fee')
   })
 
   it('edits a fee in place', async () => {
     const user = userEvent.setup()
     const props = baseProps()
     render(<TaxTipSection {...props} additionalFees={[{ ...service, amount: '5' }]} />)
-    await user.click(screen.getByRole('radio', { name: 'Discount' }))
+    await user.click(screen.getByRole('button', { name: 'Service: switch to a discount' }))
     expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '-5' })
-    await user.click(screen.getAllByRole('radio', { name: 'After tax' })[1])
+    await user.click(screen.getAllByRole('checkbox', { name: 'after tax' })[1])
     expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '5', base: 'post-tax' })
+    await user.click(screen.getAllByRole('button', { name: 'Switch to percentage' })[2])
+    expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '5%' })
     await user.click(screen.getByRole('button', { name: 'Remove Service' }))
     expect(props.onRemoveFee).toHaveBeenCalledWith('f1')
+  })
+
+  it('flips a fee to a discount when "-" is typed in its amount', async () => {
+    const user = userEvent.setup()
+    const props = baseProps()
+    render(<TaxTipSection {...props} additionalFees={[{ ...service, amount: '' }]} />)
+    await user.type(screen.getByLabelText('Service amount'), '-')
+    expect(props.onUpdateFee).toHaveBeenLastCalledWith({ ...service, amount: '-' })
   })
 
   it('flags an invalid fee amount', () => {
