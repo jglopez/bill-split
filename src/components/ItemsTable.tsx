@@ -551,7 +551,6 @@ function ItemAssignment({
   onToggleParticipant: (participantId: string) => void
   onUpdateItem: (item: Item) => void
 }) {
-  const noTax = item.taxable === false
   const panelId = `assign-${item.id}`
   const assigned = participants.filter(p => isParticipantAssigned(item, p.id))
   const share = assigned.length > 0 ? getItemShare(item, assigned[0].id, participants.length) : 0
@@ -566,7 +565,7 @@ function ItemAssignment({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`Split of "${item.name || 'item'}": ${who}${share > 0 ? `, ${formatAmount(share)}${assigned.length > 1 ? ' each' : ''}` : ''}${noTax ? ', no tax' : ''}`}
+        aria-label={`Split of "${item.name || 'item'}": ${who}${share > 0 ? `, ${formatAmount(share)}${assigned.length > 1 ? ' each' : ''}` : ''}${item.taxable === false ? ', no tax' : ''}`}
         onClick={onToggleOpen}
         className="flex w-full min-h-11 items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded"
       >
@@ -578,7 +577,7 @@ function ItemAssignment({
             {formatAmount(share)}{assigned.length > 1 ? ' each' : ''}
           </span>
         )}
-        {noTax && <span className="flex-shrink-0 text-xs text-gray-400">no tax</span>}
+        {item.taxable === false && <span className="flex-shrink-0 text-xs text-gray-400">no tax</span>}
         <ChevronIcon
           className={`w-3 h-2 flex-shrink-0 mr-2 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
