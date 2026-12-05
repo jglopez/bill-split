@@ -38,7 +38,7 @@ Notes for AI assistants working on this codebase. Read the code, git history, an
 
 **Working from a Claude Code cloud session.** Never deploy from a session: there are no Cloudflare credentials in it, and pushing the branch is the deploy. To check a change in the real runtime, run `npm run preview:worker` (wrangler dev on a local workerd, no login needed) and drive it with the preinstalled Playwright. Read Workers Builds status and logs through the Cloudflare MCP connector. A PR's preview URL arrives in Cloudflare's PR comment. It's on workers.dev, which the cloud environment's network may not allow; if a session can't reach it, check the change with `preview:worker` instead.
 
-**Temporary: branch preview URL workflow.** Cloudflare's PR comment currently links only each deployment, not the branch's stable Preview URL, so `.github/workflows/temporary-branch-preview-url.yml` posts that URL in a comment of its own. Run it by hand (`workflow_dispatch` with the PR number) to backfill a PR. Once Cloudflare's comment shows the URL again, the workflow logs a warning: then revert the PR that added it, which removes the workflow and this note.
+**Temporary: branch preview URL workflow.** Cloudflare's PR comment currently links only each deployment, not the branch's stable Preview URL, so `.github/workflows/temporary-branch-preview-url.yml` posts that URL in a comment of its own. Run it by hand (`workflow_dispatch` with the PR number) to backfill a PR. Keep everything that belongs to the workaround on lines that name that file, and add no other changes for it, so the top of the file can explain how to remove it.
 
 ---
 

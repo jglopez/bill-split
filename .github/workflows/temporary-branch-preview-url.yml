@@ -1,9 +1,10 @@
 name: Branch preview URL (temporary workaround)
 
-# TEMPORARY WORKAROUND. Once Cloudflare's own pull request comment shows the
-# branch Preview URL again, revert the pull request that added this file. That
-# one revert removes this file and its notes in README.md and AGENTS.md. When
-# Cloudflare shows the URL, every run logs a warning saying so and posts nothing.
+# TEMPORARY WORKAROUND. Outside this file, every line that belongs to it
+# names this file. Once Cloudflare's own pull request comment shows the
+# branch Preview URL again (each run then logs a warning and posts nothing),
+# delete this file and each line that `git grep temporary-branch-preview-url`
+# finds.
 #
 # Cloudflare's pull request comment links each preview deployment, but its
 # current layout leaves out the branch's Preview URL: the stable link that
@@ -58,7 +59,7 @@ jobs:
             bodies=$(jq -n --arg b "$COMMENT_BODY" '[$b]')
           fi
 
-          remove_me='Cloudflare now shows the branch Preview URL itself. Revert the pull request that added this temporary workflow (see the note at the top of its file).'
+          remove_me='Cloudflare now shows the branch Preview URL itself. Remove the temporary-branch-preview-url workaround (see the note at the top of its file).'
 
           count=$(jq length <<<"$bodies")
           for i in $(seq 0 $((count - 1))); do
