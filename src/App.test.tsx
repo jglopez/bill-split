@@ -51,6 +51,21 @@ describe('App', () => {
     expect(within(grandTotalRow!).getAllByText('5.00')).toHaveLength(2) // $10 split evenly across Alice and Bob
   })
 
+  it('offers the per-item tax switch only once the bill has a tax', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await addParticipant(user, 'Alice')
+    await user.type(screen.getByLabelText('Item description'), 'Dinner')
+    expect(screen.queryByRole('switch', { name: 'Taxable: "Dinner"' })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Tax amount'), '8')
+    expect(screen.getByRole('switch', { name: 'Taxable: "Dinner"' })).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Tax amount'))
+    await user.type(screen.getByLabelText('Tax amount'), '0')
+    expect(screen.queryByRole('switch', { name: 'Taxable: "Dinner"' })).not.toBeInTheDocument()
+  })
+
   async function openReset(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: 'Reset' }))
     return screen.getByRole('dialog', { name: 'Reset bill' })
