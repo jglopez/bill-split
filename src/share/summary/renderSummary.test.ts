@@ -94,6 +94,11 @@ describe('renderSummaryHtml', () => {
     expect(renderSummaryHtml(sample)).toMatchInlineSnapshot(`"<div><b>Dinner at Rosa's</b><br><br>Alice: $46.86<br>Bob: $14.57<br>Chris: $31.68<br><br><i>Tax, tip, fees, and discounts are included.</i></div>"`)
   })
 
+  it('carries no colors or other styling, so it looks the same whatever the app theme', () => {
+    const tags = renderSummaryHtml(sample).match(/<[^>]*>/g) ?? []
+    for (const tag of tags) expect(tag).toMatch(/^<\/?(div|b|i|br)>$/)
+  })
+
   it('has the same text and line breaks as the plain summary', () => {
     expect(htmlToText(renderSummaryHtml(sample))).toBe(renderSummary(sample))
   })

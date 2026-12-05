@@ -19,7 +19,7 @@ export function ShareSection({ children }: Props) {
     <section aria-labelledby="share-heading" className="mt-6">
       <h2
         id="share-heading"
-        className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"
+        className="text-sm font-semibold text-ink-muted uppercase tracking-wide mb-2"
       >
         Share
       </h2>

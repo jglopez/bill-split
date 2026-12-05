@@ -173,13 +173,13 @@ export function SummarySection({ participants, additionalFees, state, breakdown,
     <div ref={table} className="mt-4 overflow-x-auto overscroll-x-none -mx-4 px-4 scroll-mt-4">
       <table className="w-full text-sm border-collapse min-w-[400px]">
         <thead>
-          <tr className="border-b-2 border-gray-200">
-            <th className="text-left py-2 pr-3 font-medium text-gray-600 w-[35%]" />
-            <th className="text-right py-2 px-2 font-semibold text-gray-700 w-20">Total</th>
+          <tr className="border-b-2 border-line">
+            <th className="text-left py-2 pr-3 font-medium text-ink-mid w-[35%]" />
+            <th className="text-right py-2 px-2 font-semibold text-ink-soft w-20">Total</th>
             {participants.map(p => (
               <th
                 key={p.id}
-                className={`text-right py-2 px-2 font-medium text-gray-600 w-20 ${columnClass(p.id === highlightId)}`}
+                className={`text-right py-2 px-2 font-medium text-ink-mid w-20 ${columnClass(p.id === highlightId)}`}
               >
                 <span className="block text-xs leading-tight max-w-[70px] ml-auto break-words text-right">
                   {p.name}
@@ -235,13 +235,13 @@ export function SummarySection({ participants, additionalFees, state, breakdown,
           })}
 
           {/* Grand total */}
-          <tr className="border-t-2 border-gray-300 font-semibold">
-            <td className="py-2 pr-3 text-gray-800">Grand total</td>
-            <td className="py-2 px-2 text-right text-gray-800 tabular-nums">
+          <tr className="border-t-2 border-line-strong font-semibold">
+            <td className="py-2 pr-3 text-ink">Grand total</td>
+            <td className="py-2 px-2 text-right text-ink tabular-nums">
               {formatAmount(breakdown.totalGrandTotal)}
             </td>
             {participants.map(p => (
-              <td key={p.id} className={`py-2 px-2 text-right text-gray-800 tabular-nums ${columnClass(p.id === highlightId)}`}>
+              <td key={p.id} className={`py-2 px-2 text-right text-ink tabular-nums ${columnClass(p.id === highlightId)}`}>
                 {formatAmount(perPersonValue(p.id, 'grandTotal'))}
               </td>
             ))}
@@ -307,9 +307,9 @@ function SummaryCard({
   action?: ReactNode
 }) {
   const containerClass = highlight
-    ? 'border-gray-300 bg-gray-50'
-    : 'border-gray-200'
-  const focusClass = focused ? 'ring-2 ring-teal-500 ring-offset-2' : 'ring-0'
+    ? 'border-line-strong bg-surface-hover'
+    : 'border-line'
+  const focusClass = focused ? 'ring-2 ring-ring ring-offset-2 ring-offset-surface' : 'ring-0'
   return (
     <section
       ref={cardRef}
@@ -319,14 +319,14 @@ function SummaryCard({
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         {truncateTitle
-          ? <div title={title} className="min-w-0 font-medium text-gray-800 truncate">{title}</div>
-          : <div className="font-medium text-gray-800 [overflow-wrap:anywhere]">{title}</div>}
+          ? <div title={title} className="min-w-0 font-medium text-ink truncate">{title}</div>
+          : <div className="font-medium text-ink [overflow-wrap:anywhere]">{title}</div>}
         {/* The tap target is larger than the glyph; negative margins keep it
             from making the card taller or pushing the title in. */}
         {action && <div className="-mr-3 -my-3 shrink-0">{action}</div>}
       </div>
       {items && items.length > 0 && (
-        <ul aria-label={`${title}'s items`} className="border-b border-gray-200 mb-1 pb-1">
+        <ul aria-label={`${title}'s items`} className="border-b border-line mb-1 pb-1">
           {items.map(line => <ItemLine key={line.itemId} line={line} others={others} />)}
         </ul>
       )}
@@ -356,7 +356,7 @@ function SummaryCard({
           />
         )
       })}
-      <div className="flex justify-between border-t border-gray-300 mt-2 pt-2 font-semibold text-gray-800">
+      <div className="flex justify-between border-t border-line-strong mt-2 pt-2 font-semibold text-ink">
         <span>{totalLabel}</span>
         <span className="tabular-nums">{formatAmount(total)}</span>
       </div>
@@ -420,11 +420,11 @@ function ItemLine({ line, others }: { line: PersonItemShare; others: Participant
   const name = line.name.trim()
   const caption = line.sharedWith.length > 0 ? `${formatAmount(line.price)} split with ${sharedWithText(line, others)}` : null
   return (
-    <li className="grid grid-cols-[1fr_auto] gap-x-3 py-0.5 text-xs text-gray-700 [overflow-wrap:anywhere]">
+    <li className="grid grid-cols-[1fr_auto] gap-x-3 py-0.5 text-xs text-ink-soft [overflow-wrap:anywhere]">
       <span className="min-w-0">
-        {name || <span className="italic text-gray-400">Unnamed item</span>}
+        {name || <span className="italic text-ink-muted">Unnamed item</span>}
       </span>
-      {caption && <span className="col-span-2 row-start-2 min-w-0 text-gray-400">{caption}</span>}
+      {caption && <span className="col-span-2 row-start-2 min-w-0 text-ink-muted">{caption}</span>}
       <span className="col-start-2 row-start-1 tabular-nums">{formatAmount(line.share)}</span>
     </li>
   )
@@ -446,7 +446,7 @@ function CardRow({
   value: number
   isDiscount?: boolean
 }) {
-  const colorClass = isDiscount ? 'text-green-700' : 'text-gray-600'
+  const colorClass = isDiscount ? 'text-success-ink' : 'text-ink-mid'
   return (
     <div className={`flex justify-between py-0.5 text-xs ${colorClass}`}>
       <span>{label}</span>
@@ -459,7 +459,7 @@ function CardRow({
 
 /** Tints a person's column in the desktop table while a shared link points at them. */
 function columnClass(focused: boolean): string {
-  return `transition-colors duration-700 motion-reduce:transition-none ${focused ? 'bg-teal-50' : ''}`
+  return `transition-colors duration-700 motion-reduce:transition-none ${focused ? 'bg-accent-soft' : ''}`
 }
 
 function SummaryRow({
@@ -476,9 +476,9 @@ function SummaryRow({
   /** The column to tint, by position in `values`, or -1 for none. */
   highlightIndex?: number
 }) {
-  const colorClass = isDiscount ? 'text-green-700' : 'text-gray-700'
+  const colorClass = isDiscount ? 'text-success-ink' : 'text-ink-soft'
   return (
-    <tr className="border-b border-gray-100">
+    <tr className="border-b border-line-faint">
       <td className={`py-1.5 pr-3 ${colorClass} text-xs`}>{label}</td>
       <td className={`py-1.5 px-2 text-right tabular-nums ${colorClass}`}>{formatAmount(total)}</td>
       {values.map((v, i) => (

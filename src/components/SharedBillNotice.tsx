@@ -43,19 +43,19 @@ export function SharedBillNotice({ incoming, onOpen, onDismiss }: Props) {
   return (
     <div
       role="alert"
-      className="flex items-center justify-between gap-3 bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm text-amber-800"
+      className="flex items-center justify-between gap-3 bg-warning-soft border-b border-warning-line px-4 py-2 text-sm text-warning-ink-strong"
     >
       <span>{message}</span>
       <span className="flex items-center gap-3">
         {action && (
-          <button onClick={reload} className="font-medium underline focus:outline-none focus:ring-2 focus:ring-amber-500 rounded">
+          <button onClick={reload} className="font-medium underline focus:outline-none focus:ring-2 focus:ring-warning-ring rounded">
             {action}
           </button>
         )}
         <button
           onClick={onDismiss}
           aria-label="Dismiss"
-          className="text-amber-600 hover:text-amber-800 focus:outline-none font-medium"
+          className="text-warning-ink hover:text-warning-ink-strong focus:outline-none font-medium"
         >
           ×
         </button>

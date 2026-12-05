@@ -1,4 +1,19 @@
 @import "tailwindcss";
+@import "./theme.css";
+
+/* Follow the system light or dark setting. color-scheme makes native controls
+   (inputs, checkboxes, radios, scrollbars) and the default canvas match the
+   theme, and accent-color tints the checked state of native controls. The page
+   color on html also fills overscroll areas and the installed app's status bar. */
+:root {
+  color-scheme: light dark;
+  accent-color: var(--color-accent);
+}
+
+html {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
 
 /* Prevent iOS rubber-band scrolling from exposing blank canvas on either side
    of horizontally-scrollable tables. */

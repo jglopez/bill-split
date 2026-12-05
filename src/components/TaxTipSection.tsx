@@ -89,7 +89,7 @@ export function TaxTipSection({
     <div className="space-y-2 mb-4">
       {/* Tax row */}
       <div className="flex items-center gap-2 text-sm">
-        <span className="w-24 text-gray-600 shrink-0">+ Tax</span>
+        <span className="w-24 text-ink-mid shrink-0">+ Tax</span>
         <AmountInput
           value={tax}
           onChange={onSetTax}
@@ -99,13 +99,13 @@ export function TaxTipSection({
           base={taxableSubtotal}
         />
         {taxInvalid && (
-          <span role="alert" className="text-xs text-red-600">Invalid amount</span>
+          <span role="alert" className="text-xs text-danger-ink">Invalid amount</span>
         )}
       </div>
 
       {/* Tip row */}
       <div className="flex items-center gap-2 text-sm flex-wrap">
-        <span className="w-24 text-gray-600 shrink-0">+ Tip</span>
+        <span className="w-24 text-ink-mid shrink-0">+ Tip</span>
         <AmountInput
           value={tip}
           onChange={onSetTip}
@@ -136,7 +136,7 @@ export function TaxTipSection({
           />
         )}
         {tipInvalid && (
-          <span role="alert" className="text-xs text-red-600">Invalid amount</span>
+          <span role="alert" className="text-xs text-danger-ink">Invalid amount</span>
         )}
       </div>
 
@@ -156,7 +156,7 @@ export function TaxTipSection({
       {/* Add fee button */}
       <button
         onClick={onAddFee}
-        className="text-sm text-teal-600 hover:text-teal-700 focus:outline-none focus:underline underline-offset-2 min-h-[44px] px-1"
+        className="text-sm text-accent-ink hover:text-accent-ink focus:outline-none focus:underline underline-offset-2 min-h-[44px] px-1"
       >
         + Add fee / discount
       </button>
@@ -200,9 +200,9 @@ function FeeRow({
 
   return (
     <div className="flex items-center gap-2 text-sm flex-wrap">
-      <span className="w-24 text-gray-600 shrink-0">
+      <span className="w-24 text-ink-mid shrink-0">
         {isDiscount ? (
-          <span className="text-green-700">− Discount</span>
+          <span className="text-success-ink">− Discount</span>
         ) : (
           '+ Fee'
         )}
@@ -214,7 +214,7 @@ function FeeRow({
         placeholder="Name"
         aria-label="Fee name"
         maxLength={NAME_MAX_LENGTH}
-        className="border-b border-dashed border-gray-300 focus:border-gray-500 focus:outline-none bg-transparent py-0.5 w-28 text-gray-800 placeholder-gray-300"
+        className="border-b border-dashed border-line-strong focus:border-line-focus focus:outline-none bg-transparent py-0.5 w-28 text-ink placeholder-ink-ghost"
       />
       <AmountInput
         value={fee.amount}
@@ -231,8 +231,8 @@ function FeeRow({
         aria-pressed={isDiscount}
         className={`text-xs px-1.5 py-0.5 rounded border transition-colors ${
           isDiscount
-            ? 'border-green-500 text-green-700 bg-green-50'
-            : 'border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-500'
+            ? 'border-success-line text-success-ink bg-success-soft'
+            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-muted'
         }`}
       >
         {isDiscount ? '−' : '+/−'}
@@ -243,12 +243,12 @@ function FeeRow({
         affectsTaxBase
       />
       {amountInvalid && (
-        <span role="alert" className="text-xs text-red-600">Invalid amount</span>
+        <span role="alert" className="text-xs text-danger-ink">Invalid amount</span>
       )}
       <button
         onClick={() => onRemove(fee.id)}
         aria-label={`Remove ${fee.name || 'fee'}`}
-        className="text-gray-300 hover:text-red-400 focus:outline-none focus:text-red-400 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+        className="text-ink-ghost hover:text-danger-icon focus:outline-none focus:text-danger-icon transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
       >
         <span aria-hidden="true">×</span>
       </button>
@@ -305,9 +305,9 @@ function AmountInput({
         aria-invalid={invalid}
         className={`border-b border-dashed focus:outline-none bg-transparent py-0.5 w-20 tabular-nums ${
           invalid
-            ? 'border-red-400 text-red-600'
-            : 'border-gray-300 focus:border-gray-500 text-gray-800'
-        } placeholder-gray-300`}
+            ? 'border-danger-line-strong text-danger-ink'
+            : 'border-line-strong focus:border-line-focus text-ink'
+        } placeholder-ink-ghost`}
       />
       <button
         type="button"
@@ -316,14 +316,14 @@ function AmountInput({
         aria-pressed={isPercent}
         className={`text-xs px-1 py-0.5 rounded border transition-colors ${
           isPercent
-            ? 'border-teal-500 text-teal-600 bg-teal-50'
-            : 'border-gray-300 text-gray-400 hover:border-gray-400 hover:text-gray-500'
+            ? 'border-accent-line-strong text-accent-ink bg-accent-soft'
+            : 'border-line-strong text-ink-muted hover:border-line-hover hover:text-ink-muted'
         }`}
       >
         %
       </button>
       {equivalent && (
-        <span className="text-xs text-gray-400 tabular-nums">{equivalent}</span>
+        <span className="text-xs text-ink-muted tabular-nums">{equivalent}</span>
       )}
     </span>
   )
@@ -358,13 +358,13 @@ function IncludeTaxToggle({
     : 'When checked, this is calculated on the subtotal after tax. When unchecked, it uses the pre-tax subtotal.'
 
   return (
-    <span className="flex items-center gap-1 text-xs text-gray-500">
+    <span className="flex items-center gap-1 text-xs text-ink-muted">
       <input
         id={id}
         type="checkbox"
         checked={base === 'post-tax'}
         onChange={e => onChange(e.target.checked ? 'post-tax' : 'pre-tax')}
-        className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 h-3.5 w-3.5"
+        className="rounded border-line-strong text-accent-ink focus:ring-ring h-3.5 w-3.5"
       />
       <label htmlFor={id} className="cursor-pointer select-none">
         incl. tax
@@ -392,13 +392,13 @@ function BinaryFeeBaseToggle({
   const id = useId()
 
   return (
-    <span className="flex items-center gap-1 text-xs text-gray-500">
+    <span className="flex items-center gap-1 text-xs text-ink-muted">
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={e => onCheckedChange(e.target.checked)}
-        className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 h-3.5 w-3.5"
+        className="rounded border-line-strong text-accent-ink focus:ring-ring h-3.5 w-3.5"
       />
       <label htmlFor={id} className="cursor-pointer select-none">
         {label}
@@ -420,13 +420,13 @@ function Tooltip({ text }: { text: string }) {
         type="button"
         aria-label={text}
         title={text}
-        className="w-4 h-4 rounded-full border border-gray-300 text-gray-400 text-[10px] leading-none flex items-center justify-center hover:border-gray-500 hover:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-400"
+        className="w-4 h-4 rounded-full border border-line-strong text-ink-muted text-[10px] leading-none flex items-center justify-center hover:border-line-focus hover:text-ink-mid focus:outline-none focus:ring-1 focus:ring-ring"
       >
         ?
       </button>
       <span
         role="tooltip"
-        className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block group-focus-within:block w-48 bg-gray-800 text-white text-xs rounded px-2 py-1 z-10 pointer-events-none"
+        className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block group-focus-within:block w-48 bg-inverse text-on-inverse text-xs rounded px-2 py-1 z-10 pointer-events-none"
       >
         {text}
       </span>

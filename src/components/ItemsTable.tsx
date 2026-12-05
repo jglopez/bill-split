@@ -138,7 +138,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
     // still there rather than looking like an empty bill.
     const kept = items.filter(i => !isItemBlank(i)).length
     return (
-      <p className="text-sm text-gray-400 italic mb-6">
+      <p className="text-sm text-ink-muted italic mb-6">
         {kept === 0
           ? 'Add participants above to start entering items.'
           : `${kept} ${kept === 1 ? 'item is' : 'items are'} kept. Add participants above to split ${kept === 1 ? 'it' : 'them'}.`}
@@ -237,18 +237,18 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
       <DndContext key="table" sensors={sensors} collisionDetection={collisionDetection} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <table className="w-full text-sm border-collapse min-w-[500px]">
           <thead>
-            <tr className="border-b border-gray-200">
+            <tr className="border-b border-line">
               {/* Drag handle column — header is blank */}
               <th className="w-6" />
-              <th className="text-left py-2 pr-3 font-medium text-gray-600 w-[35%]">Item</th>
-              <th className="text-right py-2 px-2 font-medium text-gray-600 w-20">$</th>
-              <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-14">taxable</th>
+              <th className="text-left py-2 pr-3 font-medium text-ink-mid w-[35%]">Item</th>
+              <th className="text-right py-2 px-2 font-medium text-ink-mid w-20">$</th>
+              <th className="text-center py-2 px-2 font-medium text-ink-muted text-xs w-14">taxable</th>
               <SortableContext items={allIds} strategy={horizontalListSortingStrategy}>
                 {participants.map(p => (
                   <SortableColumnHeader key={p.id} participant={p} />
                 ))}
               </SortableContext>
-              <th className="text-center py-2 px-2 font-medium text-gray-400 text-xs w-12">all</th>
+              <th className="text-center py-2 px-2 font-medium text-ink-muted text-xs w-12">all</th>
               <th className="w-8" />
             </tr>
           </thead>
@@ -282,7 +282,7 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                       return (
                         <td key={p.id} className="py-1 px-1 text-center" style={{ opacity: activeColumnId === p.id ? 0.4 : undefined }}>
                           {blank ? (
-                            <span className="text-gray-300 text-xs">—</span>
+                            <span className="text-ink-ghost text-xs">—</span>
                           ) : (
                             <label className="flex flex-col items-center gap-0.5 cursor-pointer">
                               <input
@@ -296,14 +296,14 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                                 aria-hidden="true"
                                 className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${
                                   assigned
-                                    ? 'bg-teal-600 border-teal-600 text-white'
-                                    : 'border-gray-300 bg-white'
+                                    ? 'bg-accent border-accent text-on-accent'
+                                    : 'border-line-strong bg-surface'
                                 }`}
                               >
                                 {assigned && <CheckIcon className="w-3 h-3" aria-hidden="true" />}
                               </span>
-                              <span className="text-xs text-gray-600 tabular-nums">
-                                {share > 0 ? formatAmount(share) : <span className="text-gray-300">—</span>}
+                              <span className="text-xs text-ink-mid tabular-nums">
+                                {share > 0 ? formatAmount(share) : <span className="text-ink-ghost">—</span>}
                               </span>
                             </label>
                           )}
@@ -326,8 +326,8 @@ export function ItemsTable({ participants, items, onUpdateItem, onRemoveItem, on
                             aria-hidden="true"
                             className={`inline-flex w-5 h-5 rounded items-center justify-center border transition-colors ${
                               isAssignedToAll(item)
-                                ? 'bg-teal-600 border-teal-600 text-white'
-                                : 'border-gray-300 bg-white'
+                                ? 'bg-accent border-accent text-on-accent'
+                                : 'border-line-strong bg-surface'
                             }`}
                           >
                             {isAssignedToAll(item) && <CheckIcon className="w-3 h-3" aria-hidden="true" />}
@@ -371,9 +371,9 @@ function ColumnDragOverlay({
 }) {
   const displayItems = items.slice(0, -1) // exclude trailing blank row
   return (
-    <div className="bg-white shadow-xl rounded border border-gray-300 w-20 overflow-hidden">
-      <div className="text-center py-2 px-1 border-b-2 border-gray-200">
-        <span className="block text-xs leading-tight max-w-[70px] mx-auto break-words font-medium text-gray-600">
+    <div className="bg-surface shadow-xl rounded border border-line-strong w-20 overflow-hidden">
+      <div className="text-center py-2 px-1 border-b-2 border-line">
+        <span className="block text-xs leading-tight max-w-[70px] mx-auto break-words font-medium text-ink-mid">
           {participant.name}
         </span>
       </div>
@@ -381,16 +381,16 @@ function ColumnDragOverlay({
         const assigned = isParticipantAssigned(item, participant.id)
         const share = getItemShare(item, participant.id, participants.length)
         return (
-          <div key={item.id} className="py-1 px-1 text-center border-b border-gray-100 flex flex-col items-center gap-0.5">
+          <div key={item.id} className="py-1 px-1 text-center border-b border-line-faint flex flex-col items-center gap-0.5">
             <span
               className={`w-5 h-5 rounded flex items-center justify-center border ${
-                assigned ? 'bg-teal-600 border-teal-600 text-white' : 'border-gray-300 bg-white'
+                assigned ? 'bg-accent border-accent text-on-accent' : 'border-line-strong bg-surface'
               }`}
             >
               {assigned && <CheckIcon className="w-3 h-3" aria-hidden="true" />}
             </span>
-            <span className="text-xs text-gray-600 tabular-nums">
-              {share > 0 ? formatAmount(share) : <span className="text-gray-300">—</span>}
+            <span className="text-xs text-ink-mid tabular-nums">
+              {share > 0 ? formatAmount(share) : <span className="text-ink-ghost">—</span>}
             </span>
           </div>
         )
@@ -417,7 +417,7 @@ function SortableColumnHeader({ participant }: { participant: Participant }) {
     <th
       ref={setNodeRef}
       style={style}
-      className="text-center py-2 px-1 font-medium text-gray-600 w-20"
+      className="text-center py-2 px-1 font-medium text-ink-mid w-20"
     >
       <span
         className="block text-xs leading-tight max-w-[70px] mx-auto break-words cursor-grab active:cursor-grabbing select-none"
@@ -457,12 +457,12 @@ function SortableItemRow({
     <tr
       ref={setNodeRef}
       style={style}
-      className="border-b border-gray-100 hover:bg-gray-50"
+      className="border-b border-line-faint hover:bg-surface-hover"
     >
       <td className="py-1 w-6 text-center">
         {!isBlank && (
           <button
-            className="text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none focus:outline-none p-1"
+            className="text-ink-ghost hover:text-ink-muted cursor-grab active:cursor-grabbing touch-none focus:outline-none p-1"
             aria-label="Drag to reorder item"
             {...attributes}
             {...listeners}
@@ -503,15 +503,15 @@ function SortableItemCard({
     <li
       ref={setNodeRef}
       style={style}
-      className={`flex gap-1 rounded-lg border bg-white py-1 pr-1 text-sm ${
-        isBlank ? 'border-dashed border-gray-200' : 'border-gray-200'
+      className={`flex gap-1 rounded-lg border bg-surface py-1 pr-1 text-sm ${
+        isBlank ? 'border-dashed border-line' : 'border-line'
       }`}
     >
       {/* Keeps the grip's width on the blank card so descriptions line up. */}
       <div className="w-8 flex-shrink-0 flex items-start justify-center">
         {!isBlank && (
           <button
-            className="text-gray-300 hover:text-gray-500 cursor-grab active:cursor-grabbing touch-none focus:outline-none min-h-11 w-8 flex items-center justify-center"
+            className="text-ink-ghost hover:text-ink-muted cursor-grab active:cursor-grabbing touch-none focus:outline-none min-h-11 w-8 flex items-center justify-center"
             aria-label="Drag to reorder item"
             {...attributes}
             {...listeners}
@@ -567,24 +567,24 @@ function ItemAssignment({
         aria-controls={panelId}
         aria-label={`Split of "${item.name || 'item'}": ${who}${share > 0 ? `, ${formatAmount(share)}${assigned.length > 1 ? ' each' : ''}` : ''}${item.taxable === false ? ', no tax' : ''}`}
         onClick={onToggleOpen}
-        className="flex w-full min-h-11 items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded"
+        className="flex w-full min-h-11 items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
       >
-        <span className={`flex-1 min-w-0 truncate ${assigned.length === 0 ? 'text-amber-600' : 'text-gray-600'}`}>
+        <span className={`flex-1 min-w-0 truncate ${assigned.length === 0 ? 'text-warning-ink' : 'text-ink-mid'}`}>
           {who}
         </span>
         {share > 0 && (
-          <span className="flex-shrink-0 text-xs tabular-nums text-gray-500">
+          <span className="flex-shrink-0 text-xs tabular-nums text-ink-muted">
             {formatAmount(share)}{assigned.length > 1 ? ' each' : ''}
           </span>
         )}
-        {item.taxable === false && <span className="flex-shrink-0 text-xs text-gray-400">no tax</span>}
+        {item.taxable === false && <span className="flex-shrink-0 text-xs text-ink-muted">no tax</span>}
         <ChevronIcon
-          className={`w-3 h-2 flex-shrink-0 mr-2 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-3 h-2 flex-shrink-0 mr-2 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
       {open && (
-        <div id={panelId} className="border-t border-gray-100 pr-2">
+        <div id={panelId} className="border-t border-line-faint pr-2">
           {participants.map(p => (
             <AssignRow
               key={p.id}
@@ -595,7 +595,7 @@ function ItemAssignment({
               ariaLabel={`Assign "${item.name || 'item'}" to ${p.name}`}
             />
           ))}
-          <div className="flex items-center border-t border-gray-100">
+          <div className="flex items-center border-t border-line-faint">
             <AssignRow
               label="Everyone"
               checked={isAssignedToAll}
@@ -603,7 +603,7 @@ function ItemAssignment({
               ariaLabel={`Assign "${item.name || 'item'}" to all participants`}
             />
             {/* Sets the switch apart, so it doesn't read as part of "Everyone". */}
-            <span aria-hidden="true" className="h-6 flex-shrink-0 border-l border-gray-200 ml-1" />
+            <span aria-hidden="true" className="h-6 flex-shrink-0 border-l border-line ml-1" />
             <TaxableSwitch item={item} onUpdateItem={onUpdateItem} showLabel />
           </div>
         </div>
@@ -633,20 +633,20 @@ function AssignRow({
   ariaLabel: string
 }) {
   return (
-    <label className="flex flex-1 min-h-11 min-w-0 items-center gap-3 cursor-pointer select-none rounded has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-500">
+    <label className="flex flex-1 min-h-11 min-w-0 items-center gap-3 cursor-pointer select-none rounded has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <input type="checkbox" checked={checked} onChange={onChange} aria-label={ariaLabel} className="sr-only" />
       <span
         aria-hidden="true"
         className={`w-5 h-5 flex-shrink-0 rounded flex items-center justify-center border transition-colors ${
-          checked ? 'bg-teal-600 border-teal-600 text-white' : 'border-gray-300 bg-white'
+          checked ? 'bg-accent border-accent text-on-accent' : 'border-line-strong bg-surface'
         }`}
       >
         {checked && <CheckIcon className="w-3 h-3" aria-hidden="true" />}
       </span>
-      <span className={`flex-1 min-w-0 truncate ${checked ? 'text-gray-800' : 'text-gray-400'}`}>{label}</span>
+      <span className={`flex-1 min-w-0 truncate ${checked ? 'text-ink' : 'text-ink-muted'}`}>{label}</span>
       {share !== undefined && (
-        <span className="w-16 flex-shrink-0 text-right tabular-nums text-gray-600">
-          {share > 0 ? formatAmount(share) : <span className="text-gray-300">—</span>}
+        <span className="w-16 flex-shrink-0 text-right tabular-nums text-ink-mid">
+          {share > 0 ? formatAmount(share) : <span className="text-ink-ghost">—</span>}
         </span>
       )}
     </label>
@@ -678,7 +678,7 @@ function ItemNameInput({
   onEnter?: () => void
 }) {
   const fieldClass =
-    'w-full bg-transparent border-0 border-b border-dashed border-gray-300 focus:border-gray-500 focus:outline-none py-0.5 placeholder-gray-300 text-gray-800'
+    'w-full bg-transparent border-0 border-b border-dashed border-line-strong focus:border-line-focus focus:outline-none py-0.5 placeholder-ink-ghost text-ink'
 
   if (!wrap) {
     return (
@@ -751,10 +751,10 @@ function ItemPriceInput({
         placeholder="0.00"
         aria-label="Item price"
         aria-invalid={priceInvalid}
-        className={`${className} text-right bg-transparent border-0 border-b border-dashed focus:outline-none py-0.5 placeholder-gray-300 ${
+        className={`${className} text-right bg-transparent border-0 border-b border-dashed focus:outline-none py-0.5 placeholder-ink-ghost ${
           priceInvalid
-            ? 'border-red-400 text-red-600'
-            : 'border-gray-300 focus:border-gray-500 text-gray-800'
+            ? 'border-danger-line-strong text-danger-ink'
+            : 'border-line-strong focus:border-line-focus text-ink'
         }`}
       />
       {priceInvalid && (
@@ -788,19 +788,19 @@ function TaxableSwitch({
       aria-checked={taxable}
       aria-label={`Taxable: "${item.name || 'item'}"`}
       onClick={() => onUpdateItem({ ...item, taxable: taxable ? false : undefined })}
-      className={`group inline-flex flex-shrink-0 items-center gap-1.5 align-middle rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${
+      className={`group inline-flex flex-shrink-0 items-center gap-1.5 align-middle rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-surface ${
         showLabel ? 'min-h-11 pl-2' : ''
       }`}
     >
-      {showLabel && <span className="text-xs text-gray-400">Taxable</span>}
+      {showLabel && <span className="text-xs text-ink-muted">Taxable</span>}
       <span
         aria-hidden="true"
         className={`relative inline-flex h-4 w-7 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${
-          taxable ? 'bg-teal-600' : 'bg-gray-300'
+          taxable ? 'bg-accent' : 'bg-track'
         }`}
       >
         <span
-          className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-white shadow transform transition-transform duration-200 ${
+          className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-knob shadow transform transition-transform duration-200 ${
             taxable ? 'translate-x-3' : 'translate-x-0'
           }`}
         />
@@ -814,7 +814,7 @@ function RemoveItemButton({ item, onRemoveItem }: { item: Item; onRemoveItem: (i
     <button
       onClick={() => onRemoveItem(item.id)}
       aria-label={`Remove "${item.name || 'item'}"`}
-      className="text-gray-300 hover:text-red-400 focus:outline-none focus:text-red-400 transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
+      className="text-ink-ghost hover:text-danger-icon focus:outline-none focus:text-danger-icon transition-colors p-1 min-h-[44px] min-w-[44px] flex items-center justify-center"
     >
       <span aria-hidden="true">×</span>
     </button>

@@ -1,0 +1,134 @@
+/*
+  Theme colors. Components use only these names (bg-surface, text-ink-muted,
+  border-line and so on), never Tailwind's palette directly, so every color has
+  a light and a dark value and a new component can't miss the dark one. The
+  lint rule in eslint.config.js rejects palette classes in components, and
+  theme.test.ts checks that each token has a dark value and that text pairs
+  meet the contrast target.
+
+  Light values live in @theme. Dark values override the same variables when the
+  system asks for dark. Change a color here, not in a component.
+*/
+
+@theme {
+  /* Surfaces */
+  --color-page: var(--color-gray-50);
+  --color-surface: var(--color-white);
+  --color-surface-hover: var(--color-gray-50);
+  --color-inverse: var(--color-gray-800);
+  --color-on-inverse: var(--color-white);
+  --color-on-inverse-muted: var(--color-gray-300);
+  --color-scrim: var(--color-black);
+  --color-knob: var(--color-white);
+
+  /* Text, strongest to weakest. faint and ghost are for icons, placeholders and decorative marks, not text people need to read. */
+  --color-ink-strong: var(--color-gray-900);
+  --color-ink: var(--color-gray-800);
+  --color-ink-soft: var(--color-gray-700);
+  --color-ink-mid: var(--color-gray-600);
+  --color-ink-muted: var(--color-gray-500);
+  --color-ink-faint: var(--color-gray-400);
+  --color-ink-ghost: var(--color-gray-300);
+
+  /* Borders and dividers */
+  --color-line-faint: var(--color-gray-100);
+  --color-line: var(--color-gray-200);
+  --color-line-strong: var(--color-gray-300);
+  --color-line-hover: var(--color-gray-400);
+  --color-line-focus: var(--color-gray-500);
+  --color-track: var(--color-gray-300);
+
+  /* Accent: buttons, checked controls, links, focus rings */
+  --color-accent: var(--color-teal-700);
+  --color-accent-hover: var(--color-teal-800);
+  --color-on-accent: var(--color-white);
+  --color-accent-ink: var(--color-teal-700);
+  --color-accent-ink-strong: var(--color-teal-800);
+  --color-accent-soft: var(--color-teal-50);
+  --color-accent-soft-hover: var(--color-teal-200);
+  --color-accent-line: var(--color-teal-200);
+  --color-accent-line-strong: var(--color-teal-500);
+  --color-ring: var(--color-teal-500);
+
+  /* Danger: delete, reset, invalid input */
+  --color-danger: var(--color-red-600);
+  --color-danger-hover: var(--color-red-700);
+  --color-on-danger: var(--color-white);
+  --color-danger-ink: var(--color-red-700);
+  --color-danger-icon: var(--color-red-400);
+  --color-danger-soft: var(--color-red-50);
+  --color-danger-line: var(--color-red-200);
+  --color-danger-line-strong: var(--color-red-400);
+
+  /* Warning: notices, unassigned items, the Preview badge */
+  --color-warning-ink: var(--color-amber-700);
+  --color-warning-ink-strong: var(--color-amber-800);
+  --color-warning-soft: var(--color-amber-50);
+  --color-warning-badge: var(--color-amber-100);
+  --color-warning-line: var(--color-amber-200);
+  --color-warning-ring: var(--color-amber-500);
+
+  /* Success: discounts */
+  --color-success-ink: var(--color-green-700);
+  --color-success-soft: var(--color-green-50);
+  --color-success-line: var(--color-green-500);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: var(--color-gray-950);
+    --color-surface: var(--color-gray-900);
+    --color-surface-hover: var(--color-gray-800);
+    --color-inverse: var(--color-gray-200);
+    --color-on-inverse: var(--color-gray-900);
+    --color-on-inverse-muted: var(--color-gray-600);
+    --color-scrim: var(--color-black);
+    --color-knob: var(--color-gray-100);
+
+    --color-ink-strong: var(--color-gray-50);
+    --color-ink: var(--color-gray-100);
+    --color-ink-soft: var(--color-gray-200);
+    --color-ink-mid: var(--color-gray-300);
+    --color-ink-muted: var(--color-gray-400);
+    --color-ink-faint: var(--color-gray-500);
+    --color-ink-ghost: var(--color-gray-600);
+
+    --color-line-faint: var(--color-gray-800);
+    --color-line: var(--color-gray-700);
+    --color-line-strong: var(--color-gray-600);
+    --color-line-hover: var(--color-gray-500);
+    --color-line-focus: var(--color-gray-400);
+    --color-track: var(--color-gray-600);
+
+    --color-accent: var(--color-teal-700);
+    --color-accent-hover: var(--color-teal-800);
+    --color-on-accent: var(--color-white);
+    --color-accent-ink: var(--color-teal-300);
+    --color-accent-ink-strong: var(--color-teal-200);
+    --color-accent-soft: var(--color-teal-950);
+    --color-accent-soft-hover: var(--color-teal-900);
+    --color-accent-line: var(--color-teal-800);
+    --color-accent-line-strong: var(--color-teal-500);
+    --color-ring: var(--color-teal-400);
+
+    --color-danger: var(--color-red-600);
+    --color-danger-hover: var(--color-red-700);
+    --color-on-danger: var(--color-white);
+    --color-danger-ink: var(--color-red-400);
+    --color-danger-icon: var(--color-red-400);
+    --color-danger-soft: var(--color-red-950);
+    --color-danger-line: var(--color-red-900);
+    --color-danger-line-strong: var(--color-red-500);
+
+    --color-warning-ink: var(--color-amber-300);
+    --color-warning-ink-strong: var(--color-amber-200);
+    --color-warning-soft: var(--color-amber-950);
+    --color-warning-badge: var(--color-amber-900);
+    --color-warning-line: var(--color-amber-800);
+    --color-warning-ring: var(--color-amber-500);
+
+    --color-success-ink: var(--color-green-400);
+    --color-success-soft: var(--color-green-950);
+    --color-success-line: var(--color-green-600);
+  }
+}

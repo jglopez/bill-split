@@ -17,7 +17,7 @@ export function BuildInfo({
   const branch = <span className="break-all">{previewBranch}</span>
   return (
     <>
-      <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">Preview</span>{' '}
+      <span className="rounded bg-warning-badge px-1.5 py-0.5 font-semibold text-warning-ink-strong">Preview</span>{' '}
       {previewPrUrl ? (
         <a href={previewPrUrl} className="underline" target="_blank" rel="noreferrer">{branch}</a>
       ) : branch}{' '}
